@@ -120,8 +120,8 @@ class PaymentTransaction(models.Model):
         if self.provider_code != 'easycheckout':
             return super()._extract_amount_data(payment_data)
 
-        # Only a paid order carries a meaningful amount to compare.
-        if payment_data.get('status') not in const.STATUS_MAPPING['done']:
+        # Only a payment carries the amount to compare; refund events report other amounts.
+        if payment_data.get('status') != 'paid':
             return None
         amount = payment_data.get('amount')
         return {
@@ -135,16 +135,22 @@ class PaymentTransaction(models.Model):
             return super()._apply_updates(payment_data)
 
         status = payment_data.get('status')
-        if status in const.STATUS_MAPPING['done']:
+        if status == 'paid':
             # A customer can still pay after cancelling; the money has arrived, so record it.
             self._set_done(extra_allowed_states=('cancel',))
-            if status != 'paid':
-                # Refunds are made in the easyCheckout dashboard; Odoo is only informed.
-                self._log_message_on_linked_documents(_(
-                    "easyCheckout reports that the payment of %(ref)s was refunded (%(status)s).",
-                    ref=self.reference, status=status,
-                ))
-        elif status in const.STATUS_MAPPING['pending']:
+        elif status in ('refunded', 'partially_refunded'):
+            # Refunds are made in the easyCheckout dashboard; Odoo is only informed. A refund never
+            # confirms an order: a fully refunded payment that Odoo missed is cancelled instead.
+            if self.state != 'done':
+                if status == 'refunded':
+                    self._set_canceled(_("The payment was refunded in easyCheckout."))
+                else:
+                    self._set_done()
+            self._log_message_on_linked_documents(_(
+                "easyCheckout reports that the payment of %(ref)s was refunded (%(status)s).",
+                ref=self.reference, status=status,
+            ))
+        elif status in const.PENDING_STATUSES:
             # A failed attempt can be retried on the easyCheckout payment page.
             self._set_pending()
         elif status == 'canceled':

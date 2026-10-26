@@ -43,4 +43,5 @@ jobs:
                  --stop-after-init --without-demo=all --log-level=test 2>&1 | tee odoo.log
           # Odoo beendet sich auch bei Testfehlern mit 0 — deshalb das Log pruefen.
           if grep -E "(ERROR|CRITICAL) .*odoo" odoo.log | grep -v "werkzeug"; then exit 1; fi
-          grep -q "payment_easycheckout" odoo.log
+          # Die Tests muessen wirklich gelaufen sein.
+          grep -qE "odoo.tests.stats: payment_easycheckout: [1-9][0-9]* tests" odoo.log

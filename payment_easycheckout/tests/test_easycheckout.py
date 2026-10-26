@@ -39,8 +39,9 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         self.assertEqual(payload['currency'], 'CHF')
         self.assertEqual(payload['metadata']['odoo_reference'], tx.reference)
         self.assertIn(f'ref={tx.reference}', payload['success_url'])
-        token = payload['cancel_url'].split('cancel=')[1]
-        self.assertTrue(payment_utils.check_access_token(token, tx.reference))
+        self.assertTrue(payload['cancel_url'].endswith(
+            'cancel=' + payment_utils.generate_access_token(tx.reference, env=self.env)
+        ))
 
     def test_rendering_values_keep_the_payment_url_parameters(self):
         tx = self._create_transaction(flow='redirect')
@@ -109,6 +110,26 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         self._post_webhook(body, self._easycheckout_signature(body))
 
         self.assertEqual(tx.state, 'pending')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_refund_webhook_keeps_confirmed_transaction_done(self):
+        tx = self._create_transaction(
+            'redirect', provider_reference=str(self.order_id), state='done'
+        )
+        body = self._easycheckout_event('order.partially_refunded')
+
+        self._post_webhook(body, self._easycheckout_signature(body))
+
+        self.assertEqual(tx.state, 'done')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_refund_webhook_never_confirms_unpaid_transaction(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        body = self._easycheckout_event('order.refunded')
+
+        self._post_webhook(body, self._easycheckout_signature(body))
+
+        self.assertEqual(tx.state, 'cancel')
 
     # === RETURN === #
 

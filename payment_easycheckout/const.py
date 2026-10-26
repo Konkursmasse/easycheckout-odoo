@@ -25,11 +25,9 @@ EVENT_STATUS_MAPPING = {
     'order.partially_refunded': 'partially_refunded',
 }
 
-# easyCheckout order payment statuses.
-STATUS_MAPPING = {
-    'pending': ('pending', 'pending_transfer', 'pending_qr', 'failed'),
-    'done': ('paid', 'refunded', 'partially_refunded'),
-}
+# easyCheckout order payment statuses that leave the transaction open. A failed attempt can be
+# retried on the payment page; bank transfers and QR payments arrive later.
+PENDING_STATUSES = ('pending', 'pending_transfer', 'pending_qr', 'failed')
 
 # Maximum age, in seconds, of a signed webhook.
 WEBHOOK_TOLERANCE = 300
