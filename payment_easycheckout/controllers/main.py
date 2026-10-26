@@ -49,12 +49,12 @@ class EasyCheckoutController(http.Controller):
                     and payment_utils.check_access_token(cancel, tx_sudo.reference)
                 ):
                     payment_data['status'] = 'canceled'
-                tx_sudo._process('easycheckout', payment_data)
+                tx_sudo._record(payment_data)
             except ValidationError:
                 # The webhook or the polling cron will confirm the payment later.
                 _logger.warning("Unable to fetch the easyCheckout status of %s", ref)
                 if tx_sudo.state == 'draft':
-                    tx_sudo._set_pending()
+                    tx_sudo._record({'reference': tx_sudo.reference, 'status': 'pending'})
         return request.redirect('/payment/status')
 
     @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False)
@@ -87,7 +87,7 @@ class EasyCheckoutController(http.Controller):
             _logger.warning("Received an easyCheckout webhook with an invalid signature.")
             raise Forbidden()
 
-        tx_sudo._process('easycheckout', {
+        tx_sudo._record({
             'reference': tx_sudo.reference,
             'status': status,
             'amount': order.get('amount'),

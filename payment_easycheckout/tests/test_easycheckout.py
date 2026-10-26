@@ -19,6 +19,11 @@ SEND_API_REQUEST = (
 @tagged('post_install', '-at_install')
 class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
 
+    def setUp(self):
+        super().setUp()
+        # Test the real processing of the recorded payment data.
+        self._disable_process_patcher()
+
     def _post_webhook(self, body, signature):
         url = self._build_url(EasyCheckoutController._webhook_url)
         return self.opener.post(
@@ -51,7 +56,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
             'order_number': 'EC-0001',
         }}
         with patch(SEND_API_REQUEST, return_value=session):
-            values = tx._get_specific_rendering_values({})
+            values = tx.with_context(payment_safe_write=True)._get_specific_rendering_values({})
 
         self.assertEqual(values['api_url'], 'https://easycheckout.io/pay/tok123')
         self.assertEqual(values['url_params']['success_url'], 'https://odoo/r')
@@ -66,6 +71,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
 
         response = self._post_webhook(body, self._easycheckout_signature(body))
 
+        self._run_processing()
+
         self.assertEqual(response.status_code, 200)
         self.assertEqual(tx.state, 'done')
 
@@ -75,6 +82,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         body = self._easycheckout_event()
 
         response = self._post_webhook(body, self._easycheckout_signature(body, secret='whsec_other'))
+
+        self._run_processing()
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(tx.state, 'draft')
@@ -86,6 +95,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         signature = self._easycheckout_signature(body, timestamp=int(time.time()) - 3600)
 
         response = self._post_webhook(body, signature)
+
+        self._run_processing()
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(tx.state, 'draft')
@@ -100,6 +111,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
 
         self._post_webhook(body, self._easycheckout_signature(body))
 
+        self._run_processing()
+
         self.assertNotEqual(tx.state, 'done')
 
     @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
@@ -108,6 +121,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         body = self._easycheckout_event('order.failed')
 
         self._post_webhook(body, self._easycheckout_signature(body))
+
+        self._run_processing()
 
         self.assertEqual(tx.state, 'pending')
 
@@ -120,6 +135,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
 
         self._post_webhook(body, self._easycheckout_signature(body))
 
+        self._run_processing()
+
         self.assertEqual(tx.state, 'done')
 
     @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
@@ -128,6 +145,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         body = self._easycheckout_event('order.refunded')
 
         self._post_webhook(body, self._easycheckout_signature(body))
+
+        self._run_processing()
 
         self.assertEqual(tx.state, 'cancel')
 
@@ -140,6 +159,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         order = {'data': {'payment_status': 'paid', 'total': self.amount, 'currency': 'CHF'}}
         with patch(SEND_API_REQUEST, return_value=order):
             response = self._make_http_get_request(url, params={'ref': tx.reference})
+        self._run_processing()
 
         self.assertTrue(response.url.endswith('/payment/status'))
         self.assertEqual(tx.state, 'done')
@@ -151,6 +171,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         order = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
         with patch(SEND_API_REQUEST, return_value=order):
             self._make_http_get_request(url, params={'ref': tx.reference})
+        self._run_processing()
 
         self.assertEqual(tx.state, 'pending')
 
@@ -162,6 +183,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         token = payment_utils.generate_access_token(tx.reference, env=self.env)
         with patch(SEND_API_REQUEST, return_value=order):
             self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': token})
+        self._run_processing()
 
         self.assertEqual(tx.state, 'cancel')
 
@@ -172,6 +194,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         order = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
         with patch(SEND_API_REQUEST, return_value=order):
             self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': '1'})
+        self._run_processing()
 
         self.assertEqual(tx.state, 'pending')
 
@@ -185,6 +208,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         token = payment_utils.generate_access_token(tx.reference, env=self.env)
         with patch(SEND_API_REQUEST, return_value=order):
             self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': token})
+        self._run_processing()
 
         self.assertEqual(tx.state, 'pending')
 
@@ -197,6 +221,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
 
         self._post_webhook(body, self._easycheckout_signature(body))
 
+        self._run_processing()
+
         self.assertEqual(tx.state, 'done')
 
     @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
@@ -205,6 +231,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         url = self._build_url(EasyCheckoutController._return_url)
         with patch(SEND_API_REQUEST, side_effect=ValidationError("Service Unavailable")):
             response = self._make_http_get_request(url, params={'ref': tx.reference})
+        self._run_processing()
 
         self.assertTrue(response.url.endswith('/payment/status'))
         self.assertEqual(tx.state, 'pending')
@@ -218,5 +245,6 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         order = {'data': {'payment_status': 'paid', 'total': self.amount, 'currency': 'CHF'}}
         with patch(SEND_API_REQUEST, return_value=order):
             self.env['payment.transaction']._cron_easycheckout_poll_pending()
+        self._run_processing()
 
         self.assertEqual(tx.state, 'done')

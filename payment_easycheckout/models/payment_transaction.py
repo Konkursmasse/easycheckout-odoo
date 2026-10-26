@@ -177,6 +177,6 @@ class PaymentTransaction(models.Model):
         ])
         for tx in txs:
             try:
-                tx._process('easycheckout', tx._easycheckout_fetch_payment_data())
+                tx._record(tx._easycheckout_fetch_payment_data())
             except ValidationError:
                 _logger.warning("Could not fetch the easyCheckout status of %s.", tx.reference)
