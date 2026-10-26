@@ -1,0 +1,108 @@
+import json
+import pprint
+
+from werkzeug.exceptions import Forbidden
+
+from odoo import http
+from odoo.exceptions import ValidationError
+from odoo.http import request
+
+from odoo.addons.payment.logging import get_payment_logger
+from odoo.addons.payment_easycheckout import const
+
+
+_logger = get_payment_logger(__name__)
+
+
+class EasyCheckoutController(http.Controller):
+    _return_url = '/payment/easycheckout/return'
+    _webhook_url = '/payment/easycheckout/webhook'
+
+    @http.route(
+        _return_url, type='http', auth='public', methods=['GET', 'POST'], csrf=False,
+        save_session=False
+    )
+    def easycheckout_return_from_checkout(self, ref=None, cancel=None, **_kwargs):
+        """ Process the return of the customer from the easyCheckout payment page.
+
+        The return URL proves nothing: the status is fetched from easyCheckout with the API key.
+
+        The route is flagged with `save_session=False` to prevent Odoo from assigning a new session
+        to the customer if the browser does not send the session cookie on the redirection.
+
+        :param str ref: The transaction reference embedded in the return URL.
+        :param str cancel: Set when the customer cancelled on the payment page.
+        """
+        _logger.info("handling redirection from easyCheckout for reference %s", ref)
+        tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference(
+            'easycheckout', {'reference': ref}
+        )
+        if tx_sudo and tx_sudo.provider_reference:
+            try:
+                payment_data = tx_sudo._easycheckout_fetch_payment_data()
+                if cancel and payment_data.get('status') not in const.STATUS_MAPPING['done']:
+                    payment_data['status'] = 'canceled'
+                tx_sudo._process('easycheckout', payment_data)
+            except ValidationError:
+                # The webhook or the polling cron will confirm the payment later.
+                _logger.warning("Unable to fetch the easyCheckout status of %s", ref)
+                if tx_sudo.state == 'draft':
+                    tx_sudo._set_pending()
+        return request.redirect('/payment/status')
+
+    @http.route(_webhook_url, type='http', auth='public', methods=['POST'], csrf=False)
+    def easycheckout_webhook(self):
+        """ Process a signed webhook event sent by easyCheckout.
+
+        :return: An empty JSON object to acknowledge the event.
+        :rtype: str
+        :raise Forbidden: If the signature is missing or invalid.
+        """
+        raw_body = request.httprequest.get_data()
+        try:
+            event = json.loads(raw_body)
+        except ValueError:
+            _logger.warning("Received an easyCheckout webhook with an invalid body.")
+            raise Forbidden()
+        _logger.info("notification received from easyCheckout:\n%s", pprint.pformat(event))
+
+        status = const.EVENT_STATUS_MAPPING.get(event.get('type'))
+        order = (event.get('data') or {}).get('order') or {}
+        if not status or not order:
+            return request.make_json_response({})  # Not an event this module handles.
+
+        tx_sudo = self._easycheckout_find_transaction(order)
+        if not tx_sudo:
+            return request.make_json_response({})  # Not a payment made from this database.
+
+        signature = request.httprequest.headers.get('X-EasyCheckout-Signature')
+        if not tx_sudo.provider_id._easycheckout_verify_signature(raw_body, signature):
+            _logger.warning("Received an easyCheckout webhook with an invalid signature.")
+            raise Forbidden()
+
+        tx_sudo._process('easycheckout', {
+            'reference': tx_sudo.reference,
+            'status': status,
+            'amount': order.get('amount'),
+            'currency': order.get('currency'),
+        })
+        return request.make_json_response({})
+
+    @staticmethod
+    def _easycheckout_find_transaction(order):
+        """ Find the transaction of an easyCheckout order.
+
+        :param dict order: The order data of the webhook event.
+        :return: The transaction, if any.
+        :rtype: payment.transaction
+        """
+        tx_model = request.env['payment.transaction'].sudo()
+        reference = (order.get('metadata') or {}).get('odoo_reference')
+        if reference:
+            return tx_model._search_by_reference('easycheckout', {'reference': reference})
+        if order.get('id'):
+            return tx_model.search([
+                ('provider_code', '=', 'easycheckout'),
+                ('provider_reference', '=', str(order['id'])),
+            ], limit=1)
+        return tx_model

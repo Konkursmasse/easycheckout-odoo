@@ -1,0 +1,22 @@
+{
+    'name': 'easyCheckout – TWINT & Card Payments',
+    'version': '19.0.1.0.0',
+    'category': 'Accounting/Payment Providers',
+    'sequence': 350,
+    'summary': "Accept TWINT, cards, Apple Pay and Google Pay in Switzerland with easyCheckout.",
+    'author': 'lokal werbung GmbH',
+    'website': 'https://easycheckout.io',
+    'depends': ['payment'],
+    'data': [
+        'views/payment_easycheckout_templates.xml',
+        'views/payment_provider_views.xml',
+
+        'data/payment_provider_data.xml',
+        'data/ir_cron_data.xml',
+    ],
+    'images': ['static/description/banner.png'],
+    'post_init_hook': 'post_init_hook',
+    'uninstall_hook': 'uninstall_hook',
+    'license': 'LGPL-3',
+    'installable': True,
+}

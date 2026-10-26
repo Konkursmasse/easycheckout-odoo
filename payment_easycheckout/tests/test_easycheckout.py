@@ -1,0 +1,164 @@
+import time
+from unittest.mock import patch
+
+from odoo.exceptions import ValidationError
+from odoo.tests import tagged
+from odoo.tools import mute_logger
+
+from odoo.addons.payment.tests.http_common import PaymentHttpCommon
+from odoo.addons.payment_easycheckout.controllers.main import EasyCheckoutController
+from odoo.addons.payment_easycheckout.tests.common import EasyCheckoutCommon
+
+
+SEND_API_REQUEST = (
+    'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
+)
+
+
+@tagged('post_install', '-at_install')
+class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
+
+    def _post_webhook(self, body, signature):
+        url = self._build_url(EasyCheckoutController._webhook_url)
+        return self.opener.post(
+            url, data=body, headers={
+                'Content-Type': 'application/json',
+                'X-EasyCheckout-Signature': signature,
+            },
+        )
+
+    # === PAYMENT SESSION === #
+
+    def test_payment_session_payload_uses_cents_and_reference(self):
+        tx = self._create_transaction(flow='redirect')
+
+        payload = tx._easycheckout_prepare_payment_session_payload()
+
+        self.assertEqual(payload['amount'], 111111)
+        self.assertEqual(payload['currency'], 'CHF')
+        self.assertEqual(payload['metadata']['odoo_reference'], tx.reference)
+        self.assertIn(f'ref={tx.reference}', payload['success_url'])
+        self.assertIn('cancel=1', payload['cancel_url'])
+
+    def test_rendering_values_keep_the_payment_url_parameters(self):
+        tx = self._create_transaction(flow='redirect')
+        session = {'data': {
+            'payment_url': 'https://easycheckout.io/pay/tok123?success_url=https%3A%2F%2Fodoo%2Fr',
+            'order_id': self.order_id,
+            'order_number': 'EC-0001',
+        }}
+        with patch(SEND_API_REQUEST, return_value=session):
+            values = tx._get_specific_rendering_values({})
+
+        self.assertEqual(values['api_url'], 'https://easycheckout.io/pay/tok123')
+        self.assertEqual(values['url_params']['success_url'], 'https://odoo/r')
+        self.assertEqual(tx.provider_reference, str(self.order_id))
+
+    # === WEBHOOK === #
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_signed_paid_webhook_confirms_transaction(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        body = self._easycheckout_event()
+
+        response = self._post_webhook(body, self._easycheckout_signature(body))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(tx.state, 'done')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_webhook_with_wrong_signature_is_rejected(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        body = self._easycheckout_event()
+
+        response = self._post_webhook(body, self._easycheckout_signature(body, secret='whsec_other'))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(tx.state, 'draft')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_webhook_with_old_signature_is_rejected(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        body = self._easycheckout_event()
+        signature = self._easycheckout_signature(body, timestamp=int(time.time()) - 3600)
+
+        response = self._post_webhook(body, signature)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(tx.state, 'draft')
+
+    @mute_logger(
+        'odoo.addons.payment_easycheckout.controllers.main',
+        'odoo.addons.payment.models.payment_transaction',
+    )
+    def test_paid_webhook_with_other_amount_does_not_confirm(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        body = self._easycheckout_event(amount=1.0)
+
+        self._post_webhook(body, self._easycheckout_signature(body))
+
+        self.assertNotEqual(tx.state, 'done')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_failed_webhook_keeps_transaction_open(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        body = self._easycheckout_event('order.failed')
+
+        self._post_webhook(body, self._easycheckout_signature(body))
+
+        self.assertEqual(tx.state, 'pending')
+
+    # === RETURN === #
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_return_confirms_when_easycheckout_reports_paid(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        url = self._build_url(EasyCheckoutController._return_url)
+        order = {'data': {'payment_status': 'paid', 'total': self.amount, 'currency': 'CHF'}}
+        with patch(SEND_API_REQUEST, return_value=order):
+            response = self._make_http_get_request(url, params={'ref': tx.reference})
+
+        self.assertTrue(response.url.endswith('/payment/status'))
+        self.assertEqual(tx.state, 'done')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_return_without_payment_does_not_confirm(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        url = self._build_url(EasyCheckoutController._return_url)
+        order = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
+        with patch(SEND_API_REQUEST, return_value=order):
+            self._make_http_get_request(url, params={'ref': tx.reference})
+
+        self.assertEqual(tx.state, 'pending')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_cancel_return_cancels_unpaid_transaction(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        url = self._build_url(EasyCheckoutController._return_url)
+        order = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
+        with patch(SEND_API_REQUEST, return_value=order):
+            self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': '1'})
+
+        self.assertEqual(tx.state, 'cancel')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_return_when_easycheckout_unreachable_leaves_transaction_pending(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        url = self._build_url(EasyCheckoutController._return_url)
+        with patch(SEND_API_REQUEST, side_effect=ValidationError("Service Unavailable")):
+            response = self._make_http_get_request(url, params={'ref': tx.reference})
+
+        self.assertTrue(response.url.endswith('/payment/status'))
+        self.assertEqual(tx.state, 'pending')
+
+    # === CRON === #
+
+    def test_cron_confirms_paid_pending_transaction(self):
+        tx = self._create_transaction(
+            'redirect', provider_reference=str(self.order_id), state='pending'
+        )
+        order = {'data': {'payment_status': 'paid', 'total': self.amount, 'currency': 'CHF'}}
+        with patch(SEND_API_REQUEST, return_value=order):
+            self.env['payment.transaction']._cron_easycheckout_poll_pending()
+
+        self.assertEqual(tx.state, 'done')

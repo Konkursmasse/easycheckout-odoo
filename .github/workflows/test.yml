@@ -1,0 +1,46 @@
+name: Odoo-Tests
+
+# Installiert das Modul in einem echten Odoo (offizielles Docker-Image) und
+# laesst die Modultests laufen. Die Odoo-Version kommt aus dem Branch-Namen
+# (19.0, 20.0), damit jede Fassung gegen ihre eigene Version getestet wird.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Odoo-Version aus dem Manifest lesen
+        id: v
+        run: |
+          # "19.0.1.0.0" -> "19.0"
+          echo "odoo=$(python3 -c "import ast;print('.'.join(ast.literal_eval(open('payment_easycheckout/__manifest__.py').read())['version'].split('.')[:2]))")" >> "$GITHUB_OUTPUT"
+
+      - name: Modul installieren und testen
+        run: |
+          set -o pipefail
+          echo "Odoo ${{ steps.v.outputs.odoo }}"
+          docker run --rm --network ${{ job.services.db.network }} \
+            -v "$PWD:/mnt/extra-addons" \
+            odoo:${{ steps.v.outputs.odoo }} \
+            odoo --db_host=db --db_user=odoo --db_password=odoo -d test \
+                 --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons \
+                 -i payment_easycheckout --test-enable --test-tags=/payment_easycheckout \
+                 --stop-after-init --without-demo=all --log-level=test 2>&1 | tee odoo.log
+          # Odoo beendet sich auch bei Testfehlern mit 0 — deshalb das Log pruefen.
+          if grep -E "(ERROR|CRITICAL) .*odoo" odoo.log | grep -v "werkzeug"; then exit 1; fi
+          grep -q "payment_easycheckout" odoo.log
