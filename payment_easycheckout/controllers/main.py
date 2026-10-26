@@ -7,6 +7,7 @@ from odoo import http
 from odoo.exceptions import ValidationError
 from odoo.http import request
 
+from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_easycheckout import const
 
@@ -40,7 +41,13 @@ class EasyCheckoutController(http.Controller):
         if tx_sudo and tx_sudo.provider_reference:
             try:
                 payment_data = tx_sudo._easycheckout_fetch_payment_data()
-                if cancel and payment_data.get('status') not in const.STATUS_MAPPING['done']:
+                # Cancel only an unpaid card/TWINT session, and only with the token of the cancel
+                # URL: a bank transfer or QR payment may still be on its way.
+                if (
+                    cancel
+                    and payment_data.get('status') == 'pending'
+                    and payment_utils.check_access_token(cancel, tx_sudo.reference)
+                ):
                     payment_data['status'] = 'canceled'
                 tx_sudo._process('easycheckout', payment_data)
             except ValidationError:

@@ -5,6 +5,7 @@ from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_easycheckout.controllers.main import EasyCheckoutController
 from odoo.addons.payment_easycheckout.tests.common import EasyCheckoutCommon
@@ -38,7 +39,8 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         self.assertEqual(payload['currency'], 'CHF')
         self.assertEqual(payload['metadata']['odoo_reference'], tx.reference)
         self.assertIn(f'ref={tx.reference}', payload['success_url'])
-        self.assertIn('cancel=1', payload['cancel_url'])
+        token = payload['cancel_url'].split('cancel=')[1]
+        self.assertTrue(payment_utils.check_access_token(token, tx.reference))
 
     def test_rendering_values_keep_the_payment_url_parameters(self):
         tx = self._create_transaction(flow='redirect')
@@ -136,10 +138,45 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
         url = self._build_url(EasyCheckoutController._return_url)
         order = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
+        token = payment_utils.generate_access_token(tx.reference, env=self.env)
+        with patch(SEND_API_REQUEST, return_value=order):
+            self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': token})
+
+        self.assertEqual(tx.state, 'cancel')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_cancel_return_without_valid_token_does_not_cancel(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        url = self._build_url(EasyCheckoutController._return_url)
+        order = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
         with patch(SEND_API_REQUEST, return_value=order):
             self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': '1'})
 
-        self.assertEqual(tx.state, 'cancel')
+        self.assertEqual(tx.state, 'pending')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_cancel_return_keeps_pending_bank_transfer(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        url = self._build_url(EasyCheckoutController._return_url)
+        order = {'data': {
+            'payment_status': 'pending_transfer', 'total': self.amount, 'currency': 'CHF',
+        }}
+        token = payment_utils.generate_access_token(tx.reference, env=self.env)
+        with patch(SEND_API_REQUEST, return_value=order):
+            self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': token})
+
+        self.assertEqual(tx.state, 'pending')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_paid_webhook_after_cancel_confirms_transaction(self):
+        tx = self._create_transaction(
+            'redirect', provider_reference=str(self.order_id), state='cancel'
+        )
+        body = self._easycheckout_event()
+
+        self._post_webhook(body, self._easycheckout_signature(body))
+
+        self.assertEqual(tx.state, 'done')
 
     @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
     def test_return_when_easycheckout_unreachable_leaves_transaction_pending(self):

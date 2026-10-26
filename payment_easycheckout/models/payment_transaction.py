@@ -6,6 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import urls
 
+from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.const import CURRENCY_MINOR_UNITS
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_easycheckout import const
@@ -68,7 +69,9 @@ class PaymentTransaction(models.Model):
             'description': self.reference,
             # easyCheckout does not send the reference back on return; it is embedded in the URLs.
             'success_url': f'{return_url}?ref={self.reference}',
-            'cancel_url': f'{return_url}?ref={self.reference}&cancel=1',
+            # Only the customer who got the cancel URL may cancel; the token proves it.
+            'cancel_url': f'{return_url}?ref={self.reference}&cancel='
+                          f'{payment_utils.generate_access_token(self.reference, env=self.env)}',
             'metadata': {
                 'odoo_reference': self.reference,
                 'source': 'odoo',
@@ -133,7 +136,8 @@ class PaymentTransaction(models.Model):
 
         status = payment_data.get('status')
         if status in const.STATUS_MAPPING['done']:
-            self._set_done()
+            # A customer can still pay after cancelling; the money has arrived, so record it.
+            self._set_done(extra_allowed_states=('cancel',))
             if status != 'paid':
                 # Refunds are made in the easyCheckout dashboard; Odoo is only informed.
                 self._log_message_on_linked_documents(_(
