@@ -9,9 +9,9 @@
             <group name="provider_credentials" position="inside">
                 <group invisible="code != 'easycheckout'">
                     <field name="easycheckout_api_key" string="API Key"
-                           required="code == 'easycheckout' and state != 'disabled'" password="True"/>
+                           required="code == 'easycheckout' and (is_live or is_published)" widget="password"/>
                     <field name="easycheckout_webhook_secret" string="Webhook Secret"
-                           password="True" readonly="1"/>
+                           widget="password" readonly="1"/>
                     <field name="easycheckout_api_url" string="API URL" groups="base.group_no_one"/>
                     <div colspan="2">
                         <button string="Set up payment confirmation" type="object"

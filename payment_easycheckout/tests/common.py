@@ -17,6 +17,10 @@ class EasyCheckoutCommon(PaymentCommon):
             'easycheckout_webhook_secret': 'whsec_dummy',
         })
         cls.provider = cls.easycheckout
+        # Odoo 20: payment methods belong to their provider.
+        cls.payment_method_id = cls.easycheckout.with_context(
+            active_test=False
+        ).payment_method_ids.filtered(lambda pm: pm.code == 'card').id
         cls.currency = cls._enable_currency('CHF')
 
         cls.order_id = 4711

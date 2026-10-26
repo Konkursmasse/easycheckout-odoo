@@ -4,14 +4,9 @@
     <record id="payment_provider_easycheckout" model="payment.provider">
         <field name="name">easyCheckout</field>
         <field name="code">easycheckout</field>
-        <field name="image_128" type="base64" file="payment_easycheckout/static/description/icon.png"/>
+        <field name="image_128" type="bytes" file="payment_easycheckout/static/description/icon.png"/>
         <field name="module_id" ref="base.module_payment_easycheckout"/>
-        <field name="redirect_form_view_id" ref="redirect_form"/>
-        <field name="payment_method_ids"
-               eval="[Command.set([
-                         ref('payment.payment_method_card'),
-                         ref('payment.payment_method_twint'),
-                     ])]"/>
+        <field name="redirect_form_view_id" ref="payment.generic_redirect_form"/>
     </record>
 
 </odoo>

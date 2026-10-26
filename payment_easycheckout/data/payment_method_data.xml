@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- The customer picks the method in Odoo; the easyCheckout payment page offers the methods
+         active on the merchant's account (cards with Apple Pay and Google Pay, TWINT). -->
+
+    <!-- === PRIMARY PAYMENT METHODS === -->
+
+    <record id="payment_method_card" model="payment.method">
+        <field name="name">Card</field>
+        <field name="code">card</field>
+        <field name="sequence">10</field>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/card.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+    </record>
+
+    <record id="payment_method_twint" model="payment.method">
+        <field name="name">Twint</field>
+        <field name="code">twint</field>
+        <field name="sequence">5</field>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/twint.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="supported_country_ids" eval="[Command.set([ref('base.ch')])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.CHF')])]"/>
+    </record>
+
+    <!-- === BRAND PAYMENT METHODS === -->
+
+    <record id="payment_method_visa" model="payment.method">
+        <field name="name">VISA</field>
+        <field name="code">visa</field>
+        <field name="primary_payment_method_id" eval="ref('payment_easycheckout.payment_method_card')"/>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/visa.png"/>
+    </record>
+
+    <record id="payment_method_mastercard" model="payment.method">
+        <field name="name">MasterCard</field>
+        <field name="code">mastercard</field>
+        <field name="primary_payment_method_id" eval="ref('payment_easycheckout.payment_method_card')"/>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/mastercard.png"/>
+    </record>
+
+</odoo>

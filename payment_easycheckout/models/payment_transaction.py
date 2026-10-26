@@ -1,8 +1,6 @@
 from datetime import timedelta
 
-from werkzeug.urls import url_decode, url_parse
-
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import urls
 
@@ -44,10 +42,10 @@ class PaymentTransaction(models.Model):
 
         # Pass the query parameters separately so that the GET form does not strip them off.
         payment_url = session['payment_url']
-        parsed_url = url_parse(payment_url)
         return {
-            'api_url': parsed_url.replace(query='').to_url(),
-            'url_params': url_decode(parsed_url.query),
+            'api_url': payment_url.split('?', 1)[0],
+            'http_method': 'get',
+            'url_params': payment_utils.extract_url_params(payment_url),
         }
 
     def _easycheckout_prepare_payment_session_payload(self):
@@ -143,10 +141,10 @@ class PaymentTransaction(models.Model):
             # confirms an order: a fully refunded payment that Odoo missed is cancelled instead.
             if self.state != 'done':
                 if status == 'refunded':
-                    self._set_canceled(_("The payment was refunded in easyCheckout."))
+                    self._set_canceled(self.env._("The payment was refunded in easyCheckout."))
                 else:
                     self._set_done()
-            self._log_message_on_linked_documents(_(
+            self._log_message_on_linked_documents(self.env._(
                 "easyCheckout reports that the payment of %(ref)s was refunded (%(status)s).",
                 ref=self.reference, status=status,
             ))
@@ -160,7 +158,7 @@ class PaymentTransaction(models.Model):
                 "Received data with invalid payment status (%s) for transaction %s.",
                 status, self.reference
             )
-            self._set_error(_("Received data with invalid payment status: %s.", status))
+            self._set_error(self.env._("Received data with invalid payment status: %s.", status))
 
     # === CRON METHODS === #
 

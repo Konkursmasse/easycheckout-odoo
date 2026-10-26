@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import time
 
-from odoo import _, fields, models, service
+from odoo import fields, models, release
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import urls
 
@@ -72,7 +72,7 @@ class PaymentProvider(models.Model):
         """
         self.ensure_one()
         if not self.easycheckout_api_key:
-            raise UserError(_("Please enter the API key first."))
+            raise UserError(self.env._("Please enter the API key first."))
 
         from odoo.addons.payment_easycheckout.controllers.main import EasyCheckoutController
         webhook_url = urls.urljoin(self.get_base_url(), EasyCheckoutController._webhook_url)
@@ -86,14 +86,14 @@ class PaymentProvider(models.Model):
 
         secret = (response.get('data') or {}).get('secret')
         if not secret:
-            raise UserError(_("easyCheckout did not return a webhook secret."))
+            raise UserError(self.env._("easyCheckout did not return a webhook secret."))
         self.easycheckout_webhook_secret = secret
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'type': 'success',
-                'message': _("Payment confirmation is set up for %s.", webhook_url),
+                'message': self.env._("Payment confirmation is set up for %s.", webhook_url),
                 'next': {'type': 'ir.actions.act_window_close'},
             },
         }
@@ -145,7 +145,7 @@ class PaymentProvider(models.Model):
         if self.code != 'easycheckout':
             return super()._build_request_headers(*args, **kwargs)
 
-        odoo_version = service.common.exp_version()['server_version']
+        odoo_version = release.version
         module_version = self.env.ref('base.module_payment_easycheckout').installed_version
         return {
             'Accept': 'application/json',
