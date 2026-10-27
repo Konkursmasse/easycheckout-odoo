@@ -60,8 +60,8 @@
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="product_id"/>
-                                    <field name="name"/>
-                                    <field name="product_type"/>
+                                    <field name="name" required="1"/>
+                                    <field name="product_type" required="1"/>
                                     <field name="vat_rate"/>
                                     <field name="price"/>
                                     <field name="currency_id" column_invisible="True"/>

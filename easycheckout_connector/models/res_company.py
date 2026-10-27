@@ -4,7 +4,7 @@ import logging
 import time
 
 import requests
-from werkzeug import urls
+from odoo.tools import urls
 
 from odoo import fields, models, release
 from odoo.exceptions import UserError

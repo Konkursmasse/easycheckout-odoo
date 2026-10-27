@@ -1,7 +1,7 @@
 import secrets
 from urllib.parse import quote
 
-from werkzeug import urls
+from odoo.tools import urls
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -244,20 +244,28 @@ class EasyCheckoutCheckoutLine(models.Model):
         domain="[('sale_ok', '=', True)]",
         help="Optional. Price, tax and income account come from this product.",
     )
-    name = fields.Char(required=True, compute='_compute_from_product', store=True, readonly=False)
+    # Not required at database level: the values of a linked product are computed after the row
+    # is inserted. The form asks for them; `_check_name` guards the name.
+    name = fields.Char(compute='_compute_from_product', store=True, readonly=False)
     description = fields.Text()
     price = fields.Monetary(
-        string="Price", required=True, compute='_compute_from_product', store=True,
+        string="Price", compute='_compute_from_product', store=True,
         readonly=False, help="The price the customer pays, VAT included.",
     )
     vat_rate = fields.Float(
         string="VAT %", digits=(5, 2), compute='_compute_from_product', store=True, readonly=False
     )
     product_type = fields.Selection(
-        selection=const.PRODUCT_TYPES, required=True, default='digital',
+        selection=const.PRODUCT_TYPES, default='digital',
         compute='_compute_from_product', store=True, readonly=False,
     )
     easycheckout_id = fields.Integer(string="easyCheckout ID", copy=False, readonly=True)
+
+    @api.constrains('name')
+    def _check_name(self):
+        for line in self:
+            if not line.name:
+                raise UserError(self.env._("Every checkout product needs a name."))
 
     @api.depends('product_id')
     def _compute_from_product(self):

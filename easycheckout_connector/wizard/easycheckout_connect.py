@@ -1,4 +1,4 @@
-from werkzeug import urls
+from odoo.tools import urls
 
 from odoo import fields, models
 from odoo.exceptions import UserError
