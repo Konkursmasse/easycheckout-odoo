@@ -3,7 +3,7 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tools import float_compare, float_is_zero, float_round
+from odoo.tools import email_normalize, float_compare, float_is_zero, float_round
 
 from odoo.addons.easycheckout_connector import const
 
@@ -215,11 +215,12 @@ class EasyCheckoutOrder(models.Model):
 
     def _easycheckout_find_partner(self, customer):
         self.ensure_one()
-        email = (customer.get('email') or '').strip()
+        email = email_normalize(customer.get('email') or '')
         Partner = self.env['res.partner'].with_company(self.company_id)
         if email:
+            # Exact match on the normalized address: a pattern match could pick another customer.
             partner = Partner.search([
-                ('email', '=ilike', email),
+                ('email_normalized', '=', email),
                 ('company_id', 'in', (False, self.company_id.id)),
             ], limit=1)
             if partner:

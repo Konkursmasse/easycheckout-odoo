@@ -1,8 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_easycheckout_checkout_user,easycheckout.checkout user,model_easycheckout_checkout,account.group_account_invoice,1,1,1,1
-access_easycheckout_checkout_line_user,easycheckout.checkout.line user,model_easycheckout_checkout_line,account.group_account_invoice,1,1,1,1
-access_easycheckout_order_user,easycheckout.order user,model_easycheckout_order,account.group_account_invoice,1,0,0,0
-access_easycheckout_order_manager,easycheckout.order manager,model_easycheckout_order,account.group_account_manager,1,1,1,0
-access_easycheckout_payout_user,easycheckout.payout user,model_easycheckout_payout,account.group_account_invoice,1,0,0,0
-access_easycheckout_payout_manager,easycheckout.payout manager,model_easycheckout_payout,account.group_account_manager,1,1,1,0
-access_easycheckout_connect_manager,easycheckout.connect manager,model_easycheckout_connect,account.group_account_manager,1,1,1,0

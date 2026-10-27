@@ -20,6 +20,7 @@ class EasyCheckoutCheckout(models.Model):
     _name = 'easycheckout.checkout'
     _description = "easyCheckout Checkout"
     _order = 'name'
+    _check_company_auto = True
 
     name = fields.Char(required=True)
     description = fields.Text()
@@ -94,6 +95,8 @@ class EasyCheckoutCheckout(models.Model):
         return res
 
     def unlink(self):
+        # Check the rights before anything is deleted on easyCheckout.
+        self.check_access('unlink')
         if not self.env.context.get('easycheckout_no_sync'):
             for checkout in self.filtered('easycheckout_id'):
                 checkout.company_id._easycheckout_request(
@@ -227,9 +230,11 @@ class EasyCheckoutCheckoutLine(models.Model):
     _name = 'easycheckout.checkout.line'
     _description = "easyCheckout Checkout Product"
     _order = 'sequence, id'
+    _check_company_auto = True
 
     checkout_id = fields.Many2one(
-        comodel_name='easycheckout.checkout', required=True, ondelete='cascade', index=True
+        comodel_name='easycheckout.checkout', required=True, ondelete='cascade', index=True,
+        check_company=True,
     )
     company_id = fields.Many2one(related='checkout_id.company_id', store=True)
     currency_id = fields.Many2one(related='checkout_id.currency_id')
@@ -289,6 +294,8 @@ class EasyCheckoutCheckoutLine(models.Model):
         return res
 
     def unlink(self):
+        # Check the rights before anything is deleted on easyCheckout.
+        self.check_access('unlink')
         if not self.env.context.get('easycheckout_no_sync'):
             for line in self.filtered('easycheckout_id'):
                 line.company_id._easycheckout_request(

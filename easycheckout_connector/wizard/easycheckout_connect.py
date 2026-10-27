@@ -20,10 +20,20 @@ class EasyCheckoutConnect(models.TransientModel):
 
     def action_connect(self):
         self.ensure_one()
+        password = self.password
+        try:
+            return self._easycheckout_connect(password)
+        finally:
+            # The wizard row was saved before this call; wipe the password in its own transaction
+            # so it is gone even when connecting fails and this transaction is rolled back.
+            with self.env.registry.cursor() as cr:
+                cr.execute("UPDATE easycheckout_connect SET password = NULL WHERE id = %s", [self.id])
+
+    def _easycheckout_connect(self, password):
         company = self.env.company
         login = company._easycheckout_request(
             'POST', '/api/auth/login',
-            json={'email': self.email.strip(), 'password': self.password},
+            json={'email': self.email.strip(), 'password': password},
             public=True,
         )
         token = login.get('token')
@@ -52,8 +62,6 @@ class EasyCheckoutConnect(models.TransientModel):
         if not secret:
             raise UserError(self.env._("easyCheckout did not return a webhook secret."))
         company.sudo().easycheckout_webhook_secret = secret
-        # The password is not needed anymore.
-        self.password = False
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
