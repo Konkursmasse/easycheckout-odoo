@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="easycheckout_checkout_view_list" model="ir.ui.view">
+        <field name="name">easycheckout.checkout.list</field>
+        <field name="model">easycheckout.checkout</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="url" widget="url"/>
+                <field name="is_published" widget="boolean_toggle"/>
+                <field name="order_count" string="Orders"/>
+                <field name="amount_sold" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="easycheckout_checkout_view_form" model="ir.ui.view">
+        <field name="name">easycheckout.checkout.form</field>
+        <field name="model">easycheckout.checkout</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_checkout" type="object" string="Open Checkout"
+                            class="btn-primary" invisible="not url"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_orders" type="object" class="oe_stat_button"
+                                icon="fa-shopping-cart">
+                            <field name="order_count" widget="statinfo" string="Orders"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Offline" bg_color="text-bg-danger"
+                            invisible="is_published"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Online Course"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="url" widget="CopyClipboardChar" invisible="not url"/>
+                            <field name="is_published"/>
+                            <field name="currency_id" options="{'no_create': True}"/>
+                            <field name="success_url" widget="url"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Payment Methods">
+                            <field name="pay_card"/>
+                            <field name="pay_twint"/>
+                        </group>
+                    </group>
+                    <group invisible="not qr_url">
+                        <field name="qr_url" widget="image_url" options="{'size': [150, 150]}"/>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="product_type"/>
+                                    <field name="vat_rate"/>
+                                    <field name="price"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Shown on the checkout page"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="easycheckout_checkout_view_search" model="ir.ui.view">
+        <field name="name">easycheckout.checkout.search</field>
+        <field name="model">easycheckout.checkout</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="online" string="Online" domain="[('is_published', '=', True)]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_easycheckout_checkout" model="ir.actions.act_window">
+        <field name="name">Checkouts</field>
+        <field name="res_model">easycheckout.checkout</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first checkout</p>
+            <p>Sell digital products, courses or vouchers with a checkout page. Every sale is
+                booked in Odoo with invoice and payment.</p>
+        </field>
+    </record>
+
+    <record id="action_easycheckout_checkout_import" model="ir.actions.server">
+        <field name="name">Load Checkouts from easyCheckout</field>
+        <field name="model_id" ref="model_easycheckout_checkout"/>
+        <field name="binding_model_id" ref="model_easycheckout_checkout"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_import_from_easycheckout()</field>
+    </record>
+
+</odoo>

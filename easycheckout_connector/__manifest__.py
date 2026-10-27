@@ -1,0 +1,28 @@
+{
+    'name': 'easyCheckout – Checkouts & Accounting',
+    'version': '20.0.1.0.0',
+    'category': 'Accounting/Accounting',
+    'sequence': 351,
+    'summary': "Sell with easyCheckout checkout pages and book every sale, fee and payout in Odoo.",
+    'author': 'lokal werbung GmbH',
+    'website': 'https://easycheckout.io',
+    'depends': ['account', 'product'],
+    'data': [
+        'security/easycheckout_security.xml',
+        'security/ir.model.access.csv',
+
+        'data/product_data.xml',
+        'data/ir_cron_data.xml',
+
+        'wizard/easycheckout_connect_views.xml',
+        'views/easycheckout_checkout_views.xml',
+        'views/easycheckout_order_views.xml',
+        'views/easycheckout_payout_views.xml',
+        'views/res_config_settings_views.xml',
+        'views/easycheckout_menus.xml',
+    ],
+    'images': ['static/description/banner.png'],
+    'license': 'LGPL-3',
+    'installable': True,
+    'application': True,
+}
