@@ -244,52 +244,48 @@ class EasyCheckoutCheckoutLine(models.Model):
         domain="[('sale_ok', '=', True)]",
         help="Optional. Price, tax and income account come from this product.",
     )
-    # Not required at database level: the values of a linked product are computed after the row
-    # is inserted. The form asks for them; `_check_name` guards the name.
-    name = fields.Char(compute='_compute_from_product', store=True, readonly=False)
+    name = fields.Char(required=True)
     description = fields.Text()
     price = fields.Monetary(
-        string="Price", compute='_compute_from_product', store=True,
-        readonly=False, help="The price the customer pays, VAT included.",
+        string="Price", required=True, help="The price the customer pays, VAT included."
     )
-    vat_rate = fields.Float(
-        string="VAT %", digits=(5, 2), compute='_compute_from_product', store=True, readonly=False
-    )
-    product_type = fields.Selection(
-        selection=const.PRODUCT_TYPES, default='digital',
-        compute='_compute_from_product', store=True, readonly=False,
-    )
+    vat_rate = fields.Float(string="VAT %", digits=(5, 2))
+    product_type = fields.Selection(selection=const.PRODUCT_TYPES, required=True, default='digital')
     easycheckout_id = fields.Integer(string="easyCheckout ID", copy=False, readonly=True)
 
-    @api.constrains('name')
-    def _check_name(self):
-        for line in self:
-            if not line.name:
-                raise UserError(self.env._("Every checkout product needs a name."))
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.product_id:
+            self.update(self._values_from_product(self.product_id, self.checkout_id.company_id))
 
-    @api.depends('product_id')
-    def _compute_from_product(self):
-        for line in self:
-            product = line.product_id
-            if not product:
-                line.name = line.name or False
-                line.price = line.price or 0.0
-                line.vat_rate = line.vat_rate or 0.0
-                line.product_type = line.product_type or 'digital'
-                continue
-            taxes = product.taxes_id.filtered(
-                lambda t: t.company_id == line.checkout_id.company_id and t.amount_type == 'percent'
-            )[:1]
-            price = product.lst_price
-            if taxes and not taxes.price_include:
-                price = price * (1 + taxes.amount / 100)
-            line.name = product.display_name
-            line.price = float_round(price, precision_digits=2)
-            line.vat_rate = taxes.amount if taxes else 0.0
-            line.product_type = 'digital' if product.type == 'service' else 'physical'
+    @api.model
+    def _values_from_product(self, product, company):
+        """ Return name, gross price, VAT rate and type of a checkout product from an Odoo product. """
+        taxes = product.taxes_id.filtered(
+            lambda t: t.company_id == company and t.amount_type == 'percent'
+        )[:1]
+        price = product.lst_price
+        if taxes and not taxes.price_include:
+            price = price * (1 + taxes.amount / 100)
+        return {
+            'name': product.display_name,
+            'price': float_round(price, precision_digits=2),
+            'vat_rate': taxes.amount if taxes else 0.0,
+            'product_type': 'digital' if product.type == 'service' else 'physical',
+        }
 
     @api.model_create_multi
     def create(self, vals_list):
+        # A line created with only a product (e.g. through the API) takes the product's values.
+        for vals in vals_list:
+            if vals.get('product_id') and not vals.get('name'):
+                product = self.env['product.product'].browse(vals['product_id'])
+                checkout = self.env['easycheckout.checkout'].browse(vals.get('checkout_id'))
+                company = checkout.company_id or self.env.company
+                vals.update({
+                    key: value for key, value in self._values_from_product(product, company).items()
+                    if key not in vals or key == 'name'
+                })
         lines = super().create(vals_list)
         if not self.env.context.get('easycheckout_no_sync'):
             lines.filtered('checkout_id.easycheckout_id')._easycheckout_push()
