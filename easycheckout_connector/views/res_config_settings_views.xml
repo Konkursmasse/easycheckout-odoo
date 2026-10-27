@@ -7,7 +7,7 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app string="easyCheckout" name="easycheckout_connector"
+                <app data-string="easyCheckout" string="easyCheckout" name="easycheckout_connector"
                      groups="account.group_account_manager">
                     <block title="Account" name="easycheckout_account">
                         <setting string="easyCheckout Account"
@@ -57,8 +57,7 @@
         <field name="name">Settings</field>
         <field name="res_model">res.config.settings</field>
         <field name="view_mode">form</field>
-        <field name="target">inline</field>
-        <field name="context">{'module': 'easycheckout_connector', 'bin_size': False}</field>
+        <field name="context">{'module': 'easycheckout_connector'}</field>
     </record>
 
 </odoo>
