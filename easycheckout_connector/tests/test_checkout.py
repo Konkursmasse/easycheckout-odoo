@@ -78,7 +78,7 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
     def test_product_price_includes_its_tax(self):
         tax = self.env['account.tax'].create({
             'name': '8.1% excl.', 'amount': 8.1, 'type_tax_use': 'sale',
-            'company_id': self.company.id,
+            'price_include_override': 'tax_excluded', 'company_id': self.company.id,
         })
         product = self.env['product.product'].create({
             'name': 'Workshop', 'type': 'service', 'list_price': 100.0,
