@@ -23,6 +23,8 @@ class TestEasyCheckoutConnect(EasyCheckoutConnectorCommon):
         wizard = self.env['easycheckout.connect'].create({
             'email': 'shop@example.ch', 'password': 'geheim',
         })
+        # The web client saves the wizard before it calls the button.
+        self.env.flush_all()
         with self.fake_api(self.routes(webhook_url)) as calls:
             wizard.action_connect()
 
