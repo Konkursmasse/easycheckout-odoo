@@ -39,9 +39,11 @@ jobs:
             odoo:${{ steps.v.outputs.odoo }} \
             odoo --db_host=db --db_user=odoo --db_password=odoo -d test \
                  --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons \
-                 -i payment_easycheckout --test-enable --test-tags=/payment_easycheckout \
+                 -i payment_easycheckout,easycheckout_connector --test-enable \
+                 --test-tags=/payment_easycheckout,/easycheckout_connector \
                  --stop-after-init --without-demo=all --log-level=test 2>&1 | tee odoo.log
           # Odoo beendet sich auch bei Testfehlern mit 0 — deshalb das Log pruefen.
           if grep -E "(ERROR|CRITICAL) .*odoo" odoo.log | grep -v "werkzeug"; then exit 1; fi
           # Die Tests muessen wirklich gelaufen sein.
           grep -qE "odoo.tests.stats: payment_easycheckout: [1-9][0-9]* tests" odoo.log
+          grep -qE "odoo.tests.stats: easycheckout_connector: [1-9][0-9]* tests" odoo.log

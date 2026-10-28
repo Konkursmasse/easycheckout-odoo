@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_easycheckout_root" name="easyCheckout" sequence="45"
+              web_icon="easycheckout_connector,static/description/icon.png"
+              groups="account.group_account_invoice"/>
+
+    <menuitem id="menu_easycheckout_checkouts" name="Checkouts" parent="menu_easycheckout_root"
+              action="action_easycheckout_checkout" sequence="10"/>
+    <menuitem id="menu_easycheckout_orders" name="Orders" parent="menu_easycheckout_root"
+              action="action_easycheckout_order" sequence="20"/>
+    <menuitem id="menu_easycheckout_payouts" name="Payouts" parent="menu_easycheckout_root"
+              action="action_easycheckout_payout" sequence="30"/>
+    <menuitem id="menu_easycheckout_settings" name="Settings" parent="menu_easycheckout_root"
+              action="action_easycheckout_settings" sequence="90"
+              groups="account.group_account_manager"/>
+
+</odoo>

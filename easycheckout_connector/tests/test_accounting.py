@@ -1,0 +1,188 @@
+from odoo.tests import tagged
+from odoo.tools import mute_logger
+
+from odoo.addons.easycheckout_connector.tests.common import EasyCheckoutConnectorCommon
+
+
+@tagged('post_install', '-at_install')
+class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
+
+    # === ORDERS === #
+
+    def test_paid_order_is_invoiced_and_paid(self):
+        order = self.import_order(self.order_data())
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        invoice = order.invoice_id
+        self.assertEqual(invoice.state, 'posted')
+        self.assertEqual(invoice.move_type, 'out_invoice')
+        self.assertEqual(invoice.amount_total, 108.10)
+        self.assertEqual(invoice.amount_tax, 8.10)
+        self.assertIn(invoice.payment_state, ('paid', 'in_payment'))
+        self.assertEqual(invoice.partner_id.email, 'kunde@example.ch')
+        self.assertEqual(invoice.partner_id.country_id.code, 'CH')
+        # The money sits on the clearing account until the payout.
+        self.assertAlmostEqual(self.clearing_balance(), 108.10)
+
+    def test_order_is_imported_only_once(self):
+        first = self.import_order(self.order_data())
+        second = self.import_order(self.order_data())
+
+        self.assertEqual(first, second)
+        self.assertEqual(self.env['easycheckout.order'].search_count([
+            ('company_id', '=', self.company.id),
+        ]), 1)
+
+    def test_unpaid_order_is_not_imported(self):
+        order = self.import_order(self.order_data(payment_status='pending'))
+
+        self.assertFalse(order)
+
+    def test_voucher_discount_keeps_invoice_equal_to_paid_amount(self):
+        items = [{'productId': 31, 'name': 'Kurs', 'price': 120.0, 'quantity': 1, 'total': 120.0}]
+        order = self.import_order(self.order_data(total=100.0, vat_amount=7.49, items=items))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        self.assertEqual(order.invoice_id.amount_total, 100.0)
+        self.assertEqual(len(order.invoice_id.invoice_line_ids), 2)
+
+    def test_order_without_vat_has_no_tax(self):
+        order = self.import_order(self.order_data(total=50.0, vat_amount=0.0))
+
+        self.assertEqual(order.invoice_id.amount_tax, 0.0)
+        self.assertFalse(order.invoice_id.invoice_line_ids.tax_ids)
+
+    def test_checkout_product_gives_rate_and_product(self):
+        product = self.env['product.product'].create({'name': 'E-Book', 'type': 'service'})
+        checkout = self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
+            'name': 'E-Book', 'easycheckout_id': 77, 'slug': 'e-book-0001',
+            'line_ids': [(0, 0, {'name': 'E-Book', 'price': 20.0, 'vat_rate': 2.6,
+                                 'product_id': product.id, 'easycheckout_id': 31})],
+        })
+        items = [{'productId': 31, 'name': 'E-Book', 'price': 20.0, 'quantity': 2, 'total': 40.0}]
+        order = self.import_order(self.order_data(
+            total=40.0, vat_amount=1.01, items=items, checkout_id=77
+        ))
+
+        self.assertEqual(order.checkout_id, checkout)
+        line = order.invoice_id.invoice_line_ids
+        self.assertEqual(line.product_id, product)
+        self.assertEqual(line.tax_ids.amount, 2.6)
+        self.assertEqual(order.invoice_id.amount_total, 40.0)
+
+    # === REFUNDS === #
+
+    def test_partial_then_full_refund_books_credit_notes(self):
+        order = self.import_order(self.order_data())
+
+        order._easycheckout_apply_refund(30.0)
+        self.assertEqual(order.status, 'partially_refunded')
+        self.assertEqual(order.amount_refunded, 30.0)
+        self.assertEqual(order.credit_note_ids.amount_total, 30.0)
+
+        order._easycheckout_apply_refund(30.0)  # The same event again.
+        self.assertEqual(len(order.credit_note_ids), 1)
+
+        order._easycheckout_apply_refund(108.10)
+        self.assertEqual(order.status, 'refunded')
+        self.assertEqual(sum(order.credit_note_ids.mapped('amount_total')), 108.10)
+        self.assertAlmostEqual(self.clearing_balance(), 0.0)
+
+    # === PAYOUTS === #
+
+    def payout_routes(self, order, balanced=True, amount=None):
+        gross = order.amount_total
+        fee = 2.35
+        net = round(gross - fee, 2)
+        return {('GET', '/api/v1/payouts/po_test1'): {'data': {
+            'id': 'po_test1', 'amount': net if amount is None else amount,
+            'currency': self.currency.name, 'status': 'paid', 'arrival_date': '2026-10-29',
+            'balanced': balanced, 'complete': True,
+            'lines': [{
+                'id': 'txn_1', 'type': 'charge', 'date': '2026-10-27',
+                'order_id': order.easycheckout_id, 'order_number': order.name,
+                'gross': gross, 'fee': fee, 'payment_fee': 0.85, 'platform_fee': 1.5, 'net': net,
+            }],
+        }}}
+
+    def test_payout_moves_sales_to_bank_and_books_fees(self):
+        order = self.import_order(self.order_data())
+        with self.fake_api(self.payout_routes(order)):
+            payout = self.env['easycheckout.payout']._easycheckout_import(self.company, {
+                'id': 'po_test1', 'amount': 105.75, 'currency': self.currency.name,
+                'status': 'paid', 'arrival_date': '2026-10-29',
+            })
+
+        self.assertEqual(payout.state, 'booked', payout.error_message)
+        move = payout.move_id
+        self.assertEqual(move.state, 'posted')
+        self.assertEqual(move.journal_id, self.journal)
+        transfer = move.line_ids.filtered(lambda l: l.account_id == self.company.transfer_account_id)
+        fee = move.line_ids.filtered(
+            lambda l: l.account_id == self.company.easycheckout_fee_account_id
+        )
+        self.assertAlmostEqual(transfer.balance, 105.75)
+        self.assertAlmostEqual(fee.balance, 2.35)
+        self.assertEqual(order.payout_id, payout)
+        # Sale in, payout out: nothing left on the clearing account.
+        self.assertAlmostEqual(self.clearing_balance(), 0.0)
+
+    @mute_logger('odoo.addons.easycheckout_connector.models.easycheckout_payout')
+    def test_unbalanced_payout_is_not_booked(self):
+        order = self.import_order(self.order_data())
+        with self.fake_api(self.payout_routes(order, balanced=False)):
+            payout = self.env['easycheckout.payout']._easycheckout_import(self.company, {
+                'id': 'po_test1', 'amount': 99.0, 'currency': self.currency.name,
+                'status': 'paid', 'arrival_date': '2026-10-29',
+            })
+
+        self.assertEqual(payout.state, 'error')
+        self.assertFalse(payout.move_id)
+
+    @mute_logger('odoo.addons.easycheckout_connector.models.easycheckout_payout')
+    def test_payout_waits_for_fee_account(self):
+        self.company.easycheckout_fee_account_id = False
+        order = self.import_order(self.order_data())
+        with self.fake_api(self.payout_routes(order)):
+            payout = self.env['easycheckout.payout']._easycheckout_import(self.company, {
+                'id': 'po_test1', 'amount': 105.75, 'currency': self.currency.name,
+                'status': 'paid', 'arrival_date': '2026-10-29',
+            })
+
+        self.assertEqual(payout.state, 'error')
+        self.company.easycheckout_fee_account_id = self.company_data['default_account_expense']
+        with self.fake_api(self.payout_routes(order)):
+            payout.action_retry()
+        self.assertEqual(payout.state, 'booked', payout.error_message)
+
+    def test_payout_refund_line_books_missing_refund(self):
+        order = self.import_order(self.order_data())
+        routes = self.payout_routes(order)
+        detail = routes[('GET', '/api/v1/payouts/po_test1')]['data']
+        detail['lines'].append({
+            'id': 'txn_2', 'type': 'refund', 'date': '2026-10-28',
+            'order_id': order.easycheckout_id, 'order_number': order.name,
+            'gross': -20.0, 'fee': 0.0, 'payment_fee': 0.0, 'platform_fee': 0.0, 'net': -20.0,
+        })
+        detail['amount'] = 85.75
+        with self.fake_api(routes):
+            payout = self.env['easycheckout.payout']._easycheckout_import(self.company, {
+                'id': 'po_test1', 'amount': 85.75, 'currency': self.currency.name,
+                'status': 'paid', 'arrival_date': '2026-10-29',
+            })
+
+        self.assertEqual(payout.state, 'booked', payout.error_message)
+        self.assertEqual(order.amount_refunded, 20.0)
+        self.assertAlmostEqual(self.clearing_balance(), 0.0)
+
+    # === CRON === #
+
+    def test_cron_skips_orders_before_import_date(self):
+        self.company.easycheckout_import_from = '2026-10-28'
+        routes = {('GET', '/api/v1/orders'): {'data': [self.order_data()]}}
+        with self.fake_api(routes):
+            self.env['easycheckout.order']._cron_easycheckout_sync_orders()
+
+        self.assertFalse(self.env['easycheckout.order'].search([
+            ('company_id', '=', self.company.id),
+        ]))

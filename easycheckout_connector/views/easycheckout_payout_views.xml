@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="easycheckout_payout_view_list" model="ir.ui.view">
+        <field name="name">easycheckout.payout.list</field>
+        <field name="model">easycheckout.payout</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'error'" create="False">
+                <field name="arrival_date"/>
+                <field name="name"/>
+                <field name="amount_gross" sum="Sales"/>
+                <field name="amount_fee" sum="Fees"/>
+                <field name="amount" sum="Paid Out"/>
+                <field name="line_count" optional="hide"/>
+                <field name="move_id"/>
+                <field name="state" widget="badge" decoration-danger="state == 'error'"
+                       decoration-info="state == 'booked'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="easycheckout_payout_view_form" model="ir.ui.view">
+        <field name="name">easycheckout.payout.form</field>
+        <field name="model">easycheckout.payout</field>
+        <field name="arch" type="xml">
+            <form create="False" edit="False">
+                <header>
+                    <button name="action_retry" type="object" string="Book Again"
+                            class="btn-primary" invisible="state != 'error'"
+                            groups="account.group_account_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <field name="error_message"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="arrival_date"/>
+                            <field name="move_id"/>
+                        </group>
+                        <group>
+                            <field name="amount_gross"/>
+                            <field name="amount_fee"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="True"/>
+                        </group>
+                    </group>
+                    <field name="order_ids" readonly="True">
+                        <list>
+                            <field name="paid_at"/>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="amount_total"/>
+                            <field name="invoice_id"/>
+                            <field name="currency_id" column_invisible="True"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_easycheckout_payout" model="ir.actions.act_window">
+        <field name="name">Payouts</field>
+        <field name="res_model">easycheckout.payout</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No payouts yet</p>
+            <p>Every transfer of easyCheckout to your bank is booked here with its fees, ready to
+                be matched with the bank statement.</p>
+        </field>
+    </record>
+
+</odoo>

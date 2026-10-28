@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+access_easycheckout_checkout_user,easycheckout.checkout,easycheckout.checkout,account.group_account_invoice,crud,
+access_easycheckout_checkout_line_user,easycheckout.checkout.line,easycheckout.checkout.line,account.group_account_invoice,crud,
+access_easycheckout_order_user,easycheckout.order,easycheckout.order,account.group_account_invoice,r,
+access_easycheckout_order_manager,easycheckout.order,easycheckout.order,account.group_account_manager,cru,
+access_easycheckout_payout_user,easycheckout.payout,easycheckout.payout,account.group_account_invoice,r,
+access_easycheckout_payout_manager,easycheckout.payout,easycheckout.payout,account.group_account_manager,cru,
+access_easycheckout_connect_manager,easycheckout.connect,easycheckout.connect,account.group_account_manager,cru,
+easycheckout_checkout_comp_rule,easyCheckout checkout multi-company,easycheckout.checkout,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_checkout_line_comp_rule,easyCheckout checkout product multi-company,easycheckout.checkout.line,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_order_comp_rule,easyCheckout order multi-company,easycheckout.order,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_payout_comp_rule,easyCheckout payout multi-company,easycheckout.payout,,crud,"[('company_id', 'in', company_ids)]"

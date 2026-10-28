@@ -1,0 +1,152 @@
+import hashlib
+import hmac
+import logging
+import time
+
+import requests
+from odoo.tools import urls
+
+from odoo import fields, models, release
+from odoo.exceptions import UserError
+
+from odoo.addons.easycheckout_connector import const
+
+
+_logger = logging.getLogger(__name__)
+
+
+class ResCompany(models.Model):
+    _inherit = 'res.company'
+
+    easycheckout_api_url = fields.Char(
+        string="easyCheckout URL", default=const.DEFAULT_API_URL, groups='base.group_system'
+    )
+    easycheckout_api_key = fields.Char(
+        string="easyCheckout API Key", copy=False, groups='base.group_system'
+    )
+    easycheckout_webhook_secret = fields.Char(
+        string="easyCheckout Webhook Secret", copy=False, groups='base.group_system'
+    )
+    easycheckout_account_email = fields.Char(string="easyCheckout Account", copy=False)
+    easycheckout_import_from = fields.Date(
+        string="Import Sales From", copy=False,
+        help="Orders and payouts before this date are not booked in Odoo.",
+    )
+    easycheckout_journal_id = fields.Many2one(
+        string="easyCheckout Journal", comodel_name='account.journal', copy=False,
+        domain="[('type', '=', 'bank'), ('company_id', '=', id)]",
+        help="Clearing journal: customer payments arrive here, payouts leave it to the bank.",
+    )
+    easycheckout_fee_account_id = fields.Many2one(
+        string="Fee Account", comodel_name='account.account', copy=False,
+        domain="[('account_type', 'in', ('expense', 'expense_direct_cost'))]",
+        help="Expense account for the payment and platform fees of easyCheckout.",
+    )
+    easycheckout_sale_product_id = fields.Many2one(
+        string="Default Sale Product", comodel_name='product.product', copy=False,
+        help="Used on invoice lines of easyCheckout items that are not linked to an Odoo product.",
+    )
+
+    # === BUSINESS METHODS === #
+
+    def _easycheckout_is_connected(self):
+        self.ensure_one()
+        return bool(self.sudo().easycheckout_api_key)
+
+    def _easycheckout_request(self, method, endpoint, json=None, params=None, token=None, public=False):
+        """ Send a request to the easyCheckout API.
+
+        :param str method: The HTTP method.
+        :param str endpoint: The path of the endpoint, e.g. `/api/v1/orders`.
+        :param dict json: The JSON body, if any.
+        :param dict params: The query parameters, if any.
+        :param str token: A login token to use instead of the API key of the company.
+        :param bool public: Send the request without credentials (to sign in).
+        :return: The decoded JSON response.
+        :rtype: dict
+        :raise UserError: If the request fails.
+        """
+        self.ensure_one()
+        company = self.sudo()
+        if not public and not token and not company.easycheckout_api_key:
+            raise UserError(self.env._("Connect Odoo with easyCheckout first."))
+        base_url = (company.easycheckout_api_url or const.DEFAULT_API_URL).rstrip('/') + '/'
+        url = urls.urljoin(base_url, endpoint.strip('/'))
+        module = self.env.ref('base.module_easycheckout_connector', raise_if_not_found=False)
+        headers = {
+            'Accept': 'application/json',
+            'User-Agent': f'Odoo/{release.version} easyCheckoutConnector/'
+                          f'{module.installed_version if module else "?"}',
+        }
+        if not public:
+            headers['Authorization'] = f'Bearer {token or company.easycheckout_api_key}'
+        try:
+            response = requests.request(
+                method, url, json=json, params=params, headers=headers, timeout=30
+            )
+        except requests.exceptions.RequestException:
+            _logger.exception("Unable to reach easyCheckout at %s", url)
+            raise UserError(self.env._("Could not reach easyCheckout. Please try again later."))
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
+        if not response.ok:
+            error = payload.get('error')
+            if isinstance(error, dict):
+                error = error.get('message')
+            _logger.warning("easyCheckout %s %s returned %s: %s", method, endpoint,
+                            response.status_code, error)
+            raise UserError(self.env._(
+                "easyCheckout refused the request: %(error)s",
+                error=error or response.reason,
+            ))
+        return payload
+
+    def _easycheckout_verify_signature(self, payload, signature_header):
+        """ Check the `X-EasyCheckout-Signature` header of a webhook against this company.
+
+        :param bytes payload: The raw request body.
+        :param str signature_header: The value of the header, `t=<unix time>,v1=<hex>`.
+        :return: Whether the signature is valid and recent.
+        :rtype: bool
+        """
+        self.ensure_one()
+        secret = self.sudo().easycheckout_webhook_secret
+        if not secret or not signature_header:
+            return False
+        parts = dict(item.split('=', 1) for item in signature_header.split(',') if '=' in item)
+        timestamp = parts.get('t', '')
+        received = parts.get('v1', '')
+        if not timestamp.isdigit() or not received:
+            return False
+        if abs(time.time() - int(timestamp)) > const.WEBHOOK_TOLERANCE:
+            return False
+        expected = hmac.new(
+            secret.encode(), timestamp.encode() + b'.' + payload, hashlib.sha256
+        ).hexdigest()
+        return hmac.compare_digest(expected, received)
+
+    def _easycheckout_setup_accounting(self):
+        """ Create the clearing journal and the default sale product if they are missing. """
+        self.ensure_one()
+        if not self.easycheckout_journal_id:
+            journal = self.env['account.journal'].search([
+                ('company_id', '=', self.id), ('code', '=', 'ECK'),
+            ], limit=1) or self.env['account.journal'].create({
+                'name': "easyCheckout",
+                'code': 'ECK',
+                'type': 'bank',
+                'company_id': self.id,
+            })
+            self.easycheckout_journal_id = journal
+        journal = self.easycheckout_journal_id
+        # Payments are booked straight on the clearing account: the money is with easyCheckout
+        # as soon as the customer has paid, there is no bank statement to wait for.
+        (journal.inbound_payment_method_line_ids | journal.outbound_payment_method_line_ids).write({
+            'payment_account_id': journal.default_account_id.id,
+        })
+        if not self.easycheckout_sale_product_id:
+            self.easycheckout_sale_product_id = self.env.ref(
+                'easycheckout_connector.product_easycheckout_sale'
+            )

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.easycheckout_connector</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="easyCheckout" string="easyCheckout" name="easycheckout_connector"
+                     groups="account.group_account_manager">
+                    <block title="Account" name="easycheckout_account">
+                        <setting string="easyCheckout Account"
+                                 help="Sign in once; Odoo keeps an API key, not the password.">
+                            <field name="easycheckout_is_connected" invisible="1"/>
+                            <div invisible="not easycheckout_is_connected">
+                                <field name="easycheckout_account_email" readonly="1"/>
+                            </div>
+                            <div class="mt8">
+                                <button name="action_easycheckout_connect" type="object"
+                                        string="Connect" class="btn-primary"
+                                        invisible="easycheckout_is_connected"/>
+                                <button name="action_easycheckout_sync_now" type="object"
+                                        string="Sync Now" class="btn-secondary"
+                                        invisible="not easycheckout_is_connected"/>
+                                <button name="action_easycheckout_disconnect" type="object"
+                                        string="Disconnect" class="btn-link"
+                                        invisible="not easycheckout_is_connected"
+                                        confirm="Odoo stops booking easyCheckout sales. Continue?"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Accounting" name="easycheckout_accounting">
+                        <setting string="Clearing Journal"
+                                 help="Customer payments arrive here; payouts move them to the bank.">
+                            <field name="easycheckout_journal_id"/>
+                        </setting>
+                        <setting string="Fee Account"
+                                 help="Expense account for payment and platform fees.">
+                            <field name="easycheckout_fee_account_id"/>
+                        </setting>
+                        <setting string="Default Sale Product"
+                                 help="Invoice lines of items without an Odoo product use it.">
+                            <field name="easycheckout_sale_product_id"/>
+                        </setting>
+                        <setting string="Book Sales From"
+                                 help="Older orders and payouts stay out of the accounting.">
+                            <field name="easycheckout_import_from"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_easycheckout_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'easycheckout_connector'}</field>
+    </record>
+
+</odoo>
