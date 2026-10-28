@@ -11,7 +11,7 @@
                 </p>
                 <group>
                     <field name="email" widget="email"/>
-                    <field name="password" password="True"/>
+                    <field name="password" password="True" required="1"/>
                     <field name="import_from"/>
                 </group>
                 <footer>

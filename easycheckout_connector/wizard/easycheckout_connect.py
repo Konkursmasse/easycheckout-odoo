@@ -12,7 +12,8 @@ class EasyCheckoutConnect(models.TransientModel):
     _description = "Connect easyCheckout"
 
     email = fields.Char(required=True)
-    password = fields.Char(required=True)
+    # Required in the view only: a NOT NULL column would keep the wipe below from clearing it.
+    password = fields.Char()
     import_from = fields.Date(
         string="Book Sales From", required=True, default=fields.Date.context_today,
         help="Orders and payouts before this date stay out of the Odoo accounting.",
@@ -21,6 +22,8 @@ class EasyCheckoutConnect(models.TransientModel):
     def action_connect(self):
         self.ensure_one()
         password = self.password
+        if not password:
+            raise UserError(self.env._("Enter the password of your easyCheckout account."))
         try:
             return self._easycheckout_connect(password)
         finally:
@@ -54,6 +57,7 @@ class EasyCheckoutConnect(models.TransientModel):
 
         from odoo.addons.easycheckout_connector.controllers.main import EasyCheckoutConnectorController
         webhook_url = urls.urljoin(company.get_base_url(), EasyCheckoutConnectorController._webhook_url)
+        self._easycheckout_remove_webhooks(company, webhook_url, token)
         endpoint = company._easycheckout_request(
             'POST', '/api/v1/webhooks/endpoints',
             json={'url': webhook_url, 'events': const.WEBHOOK_EVENTS},
@@ -71,3 +75,16 @@ class EasyCheckoutConnect(models.TransientModel):
                 'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
             },
         }
+
+    def _easycheckout_remove_webhooks(self, company, webhook_url, token):
+        """ Delete the endpoints of earlier connections to this database.
+
+        Only the newest secret is kept in Odoo, so older endpoints for the same address would fail
+        on every event.
+        """
+        response = company._easycheckout_request('GET', '/api/merchant/webhooks', token=token)
+        for endpoint in response.get('endpoints') or []:
+            if endpoint.get('url') == webhook_url:
+                company._easycheckout_request(
+                    'DELETE', '/api/merchant/webhooks', params={'id': endpoint['id']}, token=token,
+                )
