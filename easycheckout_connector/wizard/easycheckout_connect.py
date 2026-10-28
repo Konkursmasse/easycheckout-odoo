@@ -25,7 +25,9 @@ class EasyCheckoutConnect(models.TransientModel):
         if not password:
             raise UserError(self.env._("Enter the password of your easyCheckout account."))
         try:
-            return self._easycheckout_connect(password)
+            result = self._easycheckout_connect(password)
+            self.password = False
+            return result
         finally:
             # The wizard row was saved before this call; wipe the password in its own transaction
             # so it is gone even when connecting fails and this transaction is rolled back.
