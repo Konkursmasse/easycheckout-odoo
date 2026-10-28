@@ -25,7 +25,8 @@ class TestEasyCheckoutConnect(EasyCheckoutConnectorCommon):
         })
         # The web client saves the wizard before it calls the button.
         self.env.flush_all()
-        with self.fake_api(self.routes(webhook_url)) as calls:
+        # The wipe runs in a cursor of its own; in test mode it wraps the test cursor.
+        with self.registry_test_mode(), self.fake_api(self.routes(webhook_url)) as calls:
             wizard.action_connect()
 
         self.assertEqual(self.company.easycheckout_api_key, 'eck_live_new')
