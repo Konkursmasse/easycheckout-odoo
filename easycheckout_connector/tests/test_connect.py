@@ -28,6 +28,7 @@ class TestEasyCheckoutConnect(EasyCheckoutConnectorCommon):
 
         self.assertEqual(self.company.easycheckout_api_key, 'eck_live_new')
         self.assertEqual(self.company.easycheckout_webhook_secret, 'whsec_new')
+        self.env.flush_all()
         self.env.cr.execute("SELECT password FROM easycheckout_connect WHERE id = %s", [wizard.id])
         self.assertIsNone(self.env.cr.fetchone()[0])
         # Only the endpoint of the earlier connection to this database is removed.
