@@ -13,6 +13,8 @@ class EasyCheckoutLicenseWizard(models.TransientModel):
     def action_add(self):
         self.ensure_one()
         line = self.line_id
+        # Checked before easyCheckout is told; the company rule of the line applies as well.
+        line.check_access('write')
         if not line.easycheckout_id:
             raise UserError(self.env._("Save the checkout first."))
         if not self.codes and not 0 < self.count <= 5000:
