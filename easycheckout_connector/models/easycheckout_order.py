@@ -65,6 +65,8 @@ class EasyCheckoutOrder(models.Model):
 
     def action_mark_paid(self):
         """ Confirm that the bank transfer or QR bill of the customer has arrived. """
+        # Checked before easyCheckout is told: the method can be called by anyone who reads orders.
+        self.check_access('write')
         for order in self.filtered(lambda o: o.state == 'waiting'):
             company = order.company_id
             company._easycheckout_request('POST', f'/api/orders/{order.easycheckout_id}/mark-paid')

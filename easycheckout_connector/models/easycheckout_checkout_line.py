@@ -266,7 +266,9 @@ class EasyCheckoutCheckoutLine(models.Model):
             if not line.image:
                 line.company_id._easycheckout_request('DELETE', endpoint)
                 continue
-            content = base64.b64decode(line.image)
+            # Odoo 20 keeps binary values as BinaryValue, older versions as base64.
+            image = line.image
+            content = image.content if hasattr(image, 'content') else base64.b64decode(image)
             mimetype = guess_mimetype(content)
             if mimetype not in ('image/jpeg', 'image/png', 'image/gif', 'image/webp'):
                 raise UserError(self.env._("easyCheckout takes JPG, PNG, GIF or WebP images."))
@@ -351,9 +353,10 @@ class EasyCheckoutCheckoutLine(models.Model):
         image = data.get('imageUrl') or ''
         if image.startswith('data:') and ';base64,' in image:
             try:
+                # Decoded once to drop invalid data; written as base64 text like the web client.
                 values['image'] = base64.b64encode(
                     base64.b64decode(image.split(';base64,', 1)[1])
-                )
+                ).decode()
             except (binascii.Error, ValueError):
                 pass
         elif not image:

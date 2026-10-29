@@ -1,3 +1,4 @@
+from odoo.exceptions import AccessError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -225,3 +226,15 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         # The webhook reports the same refund afterwards: nothing is booked twice.
         order._easycheckout_apply_refund(8.10)
         self.assertEqual(len(order.credit_note_ids), 1)
+
+    def test_invoicing_user_cannot_mark_paid(self):
+        order = self.import_order(self.order_data(payment_status='pending_transfer', paid_at=None))
+        user = self.env['res.users'].create({
+            'name': 'Rechnungen', 'login': 'rechnungen@example.ch',
+            'company_id': self.company.id, 'company_ids': [(6, 0, self.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('account.group_account_invoice').id])],
+        })
+        with self.fake_api({}) as calls, self.assertRaises(AccessError):
+            order.with_user(user).action_mark_paid()
+
+        self.assertFalse(calls, "easyCheckout must not be told anything.")

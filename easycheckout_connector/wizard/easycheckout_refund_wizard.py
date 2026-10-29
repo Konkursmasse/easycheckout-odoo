@@ -25,6 +25,8 @@ class EasyCheckoutRefundWizard(models.TransientModel):
         """ Refund the customer through easyCheckout and book the credit note. """
         self.ensure_one()
         order = self.order_id
+        # The money leaves before anything is written in Odoo: check the rights first.
+        order.check_access('write')
         rounding = order.currency_id.rounding
         if float_compare(self.amount, 0.0, precision_rounding=rounding) <= 0 or float_compare(
             self.amount, self.amount_refundable, precision_rounding=rounding

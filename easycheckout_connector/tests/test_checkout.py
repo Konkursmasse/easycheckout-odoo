@@ -177,7 +177,7 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         with self.fake_api(self.routes()) as calls:
             self.env['easycheckout.checkout'].create({
                 'name': 'Kurs', 'line_ids': [(0, 0, {
-                    'name': 'Kurs', 'price': 10.0, 'image': base64.b64encode(PNG),
+                    'name': 'Kurs', 'price': 10.0, 'image': base64.b64encode(PNG).decode(),
                 })],
             })
 
