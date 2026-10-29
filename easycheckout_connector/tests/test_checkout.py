@@ -1,29 +1,49 @@
+import base64
+
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from odoo.addons.easycheckout_connector.tests.common import EasyCheckoutConnectorCommon
 
 
+# A 1x1 PNG.
+PNG = base64.b64decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+)
+
+
 @tagged('post_install', '-at_install')
 class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
 
-    def routes(self):
+    def routes(self, extra=None):
         return {
             ('POST', '/api/v1/checkouts'): lambda json, params: {
                 'data': {'id': 900, 'slug': json['slug']},
             },
-            ('POST', '/api/v1/products'): lambda json, params: {'data': {'id': 910}},
-            ('PUT', '/api/v1/checkouts/900'): {'data': {}},
-            ('PUT', '/api/v1/products/910'): {'data': {}},
+            ('PUT', '/api/checkouts/900'): {'checkout': {}},
+            ('POST', '/api/checkouts/900/products'): {'product': {'id': 910}},
+            ('PUT', '/api/products/910'): {'product': {}},
+            ('PUT', '/api/products/910/options'): {},
+            ('POST', '/api/products/910/image'): {'success': True},
+            ('DELETE', '/api/products/910/image'): {'success': True},
+            ('POST', '/api/checkouts/900/categories'): {'category': {'id': 920}},
+            ('PUT', '/api/categories/920'): {'category': {}},
+            ('DELETE', '/api/categories/920'): {'success': True},
             ('DELETE', '/api/v1/checkouts/900'): {'data': {}},
             ('DELETE', '/api/v1/products/910'): {'data': {}},
+            **(extra or {}),
         }
+
+    def find(self, calls, method, endpoint):
+        return [c for c in calls if c[:2] == (method, endpoint)]
 
     def test_new_checkout_is_created_with_its_products(self):
         with self.fake_api(self.routes()) as calls:
             checkout = self.env['easycheckout.checkout'].create({
                 'name': 'Online-Kurs Fotografie',
                 'pay_twint': False,
+                'pay_klarna': True,
+                'design_primary_color': '#ff0000',
                 'line_ids': [(0, 0, {'name': 'Kurs', 'price': 99.0, 'vat_rate': 8.1})],
             })
 
@@ -31,12 +51,13 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         self.assertTrue(checkout.slug.startswith('online-kurs-fotografie-'))
         self.assertTrue(checkout.url.endswith('/c/' + checkout.slug))
         self.assertEqual(checkout.line_ids.easycheckout_id, 910)
-        create = next(c for c in calls if c[:2] == ('POST', '/api/v1/checkouts'))
-        self.assertEqual(create[2]['payment_methods'], ['card'])
-        self.assertEqual(create[2]['vat'], {'enabled': True, 'rate': 8.1, 'inclusive': True})
-        product = next(c for c in calls if c[:2] == ('POST', '/api/v1/products'))
-        self.assertEqual(product[2]['checkout_id'], 900)
-        self.assertEqual(product[2]['price'], 99.0)
+        settings = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]
+        self.assertEqual(settings['paymentMethods'], ['card', 'klarna'])
+        self.assertEqual((settings['vatEnabled'], settings['vatRate'], settings['vatInclusive']),
+                         (True, 8.1, True))
+        self.assertEqual(settings['design']['primaryColor'], '#ff0000')
+        product = self.find(calls, 'POST', '/api/checkouts/900/products')[0][2]
+        self.assertEqual((product['name'], product['price']), ('Kurs', 99.0))
 
     def test_price_change_is_pushed(self):
         with self.fake_api(self.routes()):
@@ -46,8 +67,9 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         with self.fake_api(self.routes()) as calls:
             checkout.line_ids.price = 79.0
 
-        self.assertIn(('PUT', '/api/v1/products/910', calls[0][2], None), calls)
+        self.assertEqual([c[:2] for c in calls], [('PUT', '/api/products/910')])
         self.assertEqual(calls[0][2]['price'], 79.0)
+        self.assertNotIn('githubRepo', calls[0][2])
 
     def test_deleting_removes_it_on_easycheckout(self):
         with self.fake_api(self.routes()):
@@ -68,12 +90,22 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
                 raise UserError("easyCheckout refused the request: This slug is already taken.")
             return {'data': {'id': 900, 'slug': json['slug']}}
 
-        routes = {**self.routes(), ('POST', '/api/v1/checkouts'): create}
-        with self.fake_api(routes):
+        with self.fake_api(self.routes({('POST', '/api/v1/checkouts'): create})):
             checkout = self.env['easycheckout.checkout'].create({'name': 'Kurs'})
 
         self.assertEqual(len(attempts), 2)
         self.assertEqual(checkout.slug, attempts[1])
+
+    def test_bank_transfer_alone_is_a_payment_method(self):
+        with self.fake_api(self.routes()) as calls:
+            self.env['easycheckout.checkout'].create({
+                'name': 'Kurs', 'pay_card': False, 'pay_twint': False,
+                'bank_transfer_enabled': True,
+            })
+
+        settings = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]
+        self.assertEqual(settings['paymentMethods'], [])
+        self.assertTrue(settings['bankTransferEnabled'])
 
     def test_product_price_includes_its_tax(self):
         tax = self.env['account.tax'].create({
@@ -93,3 +125,123 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         self.assertEqual(line.price, 108.1)
         self.assertEqual(line.vat_rate, 8.1)
         self.assertEqual(line.product_type, 'digital')
+
+    def test_category_is_created_before_its_product(self):
+        with self.fake_api(self.routes()) as calls:
+            checkout = self.env['easycheckout.checkout'].create({'name': 'Shop'})
+            checkout.write({'category_ids': [(0, 0, {'name': 'Kurse', 'single_product': True})]})
+            checkout.write({'line_ids': [(0, 0, {
+                'name': 'Kurs', 'price': 50.0, 'category_id': checkout.category_ids.id,
+            })]})
+
+        self.assertEqual(checkout.category_ids.easycheckout_id, 920)
+        category = self.find(calls, 'POST', '/api/checkouts/900/categories')[0][2]
+        self.assertTrue(category['singleProduct'])
+        product = self.find(calls, 'POST', '/api/checkouts/900/products')[0][2]
+        self.assertEqual(product['categoryId'], 920)
+
+    def test_options_variants_and_info_fields_are_pushed(self):
+        with self.fake_api(self.routes()):
+            checkout = self.env['easycheckout.checkout'].create({
+                'name': 'Shirts', 'line_ids': [(0, 0, {'name': 'Shirt', 'price': 30.0})],
+            })
+        line = checkout.line_ids
+        with self.fake_api(self.routes()) as calls:
+            line.write({
+                'option_group_ids': [(0, 0, {'name': 'Grösse', 'option_ids': [
+                    (0, 0, {'name': 'M', 'sequence': 1}),
+                    (0, 0, {'name': 'XL', 'price_modifier': 5.0, 'sequence': 2}),
+                ]})],
+                'custom_field_ids': [(0, 0, {
+                    'name': 'Farbe', 'field_type': 'checkbox', 'choices': 'Rot\nBlau\n',
+                })],
+            })
+            line.action_generate_variants()
+            xl = line.variant_ids.filtered(lambda v: v.option_ids.name == 'XL')
+            line.write({'variant_ids': [(1, xl.id, {
+                'track_inventory': True, 'inventory_count': 3, 'sku': 'SH-XL',
+            })]})
+
+        payload = self.find(calls, 'PUT', '/api/products/910/options')[-1][2]
+        self.assertEqual(payload['groups'], [{'name': 'Grösse', 'options': [
+            {'label': 'M', 'priceModifier': 0.0}, {'label': 'XL', 'priceModifier': 5.0},
+        ]}])
+        self.assertEqual(sorted(
+            (v['key'], v['sku'], v['inventoryCount']) for v in payload['variants']
+        ), [([0], None, None), ([1], 'SH-XL', 3)])
+        self.assertEqual(payload['customFields'], [{
+            'label': 'Farbe', 'fieldType': 'checkbox', 'required': False, 'options': ['Rot', 'Blau'],
+        }])
+
+    def test_image_is_uploaded(self):
+        with self.fake_api(self.routes()) as calls:
+            self.env['easycheckout.checkout'].create({
+                'name': 'Kurs', 'line_ids': [(0, 0, {
+                    'name': 'Kurs', 'price': 10.0, 'image': base64.b64encode(PNG),
+                })],
+            })
+
+        self.assertEqual(len(self.find(calls, 'POST', '/api/products/910/image')), 1)
+
+    def test_checkout_is_loaded_from_easycheckout(self):
+        remote = {
+            'id': 900, 'slug': 'shop-ab12', 'name': 'Shop', 'description': 'Alles',
+            'isActive': True, 'currency': 'CHF', 'paymentMethods': '["twint","klarna"]',
+            'bankTransferEnabled': True, 'productType': 'physical', 'deliveryEnabled': True,
+            'categorySelection': 'single',
+            'design': '{"primaryColor":"#123456","borderRadius":"12","headerStyle":"big"}',
+            'categories': [{'id': 920, 'name': 'Shirts', 'singleProduct': False,
+                            'allowQuantity': True, 'sortOrder': 1}],
+            'products': [{
+                'id': 910, 'name': 'Shirt', 'price': 30.0, 'vatRate': 8.1, 'categoryId': 920,
+                'productType': 'physical', 'isActive': True, 'sortOrder': 1,
+                'trackInventory': True, 'inventoryCount': 7, 'maxPerCustomer': 2,
+                'recurringInterval': None, 'deliveryFee': 4.5,
+                'imageUrl': 'data:image/png;base64,' + base64.b64encode(PNG).decode(),
+                'optionGroups': [{'name': 'Grösse', 'options': [
+                    {'id': 51, 'label': 'M', 'priceModifier': 0},
+                    {'id': 52, 'label': 'XL', 'priceModifier': 5},
+                ]}],
+                'variants': [{'optionKey': '52', 'sku': 'SH-XL', 'inventoryCount': 3,
+                              'isActive': True}],
+                'customFields': [{'label': 'Name', 'fieldType': 'text', 'required': True,
+                                  'options': '[]'}],
+            }],
+        }
+        routes = self.routes({
+            ('GET', '/api/v1/checkouts'): {
+                'data': [{'id': 900, 'name': 'Shop', 'slug': 'shop-ab12'}],
+            },
+            ('GET', '/api/checkouts/900'): {'checkout': remote},
+        })
+        with self.fake_api(routes) as calls:
+            self.env['easycheckout.checkout'].with_company(
+                self.company
+            ).action_import_from_easycheckout()
+
+        self.assertFalse([c for c in calls if c[0] != 'GET'], "Loading must not write back.")
+        checkout = self.env['easycheckout.checkout'].search([('easycheckout_id', '=', 900)])
+        self.assertEqual((checkout.pay_card, checkout.pay_twint, checkout.pay_klarna),
+                         (False, True, True))
+        self.assertTrue(checkout.bank_transfer_enabled)
+        self.assertEqual(checkout.category_selection, 'single')
+        self.assertEqual((checkout.design_primary_color, checkout.design_border_radius),
+                         ('#123456', 12))
+        self.assertEqual(checkout.design_extra, {'headerStyle': 'big'})
+        line = checkout.line_ids
+        self.assertEqual(line.category_id, checkout.category_ids)
+        self.assertEqual((line.inventory_count, line.max_per_customer, line.delivery_fee),
+                         (7, 2, 4.5))
+        self.assertTrue(line.image)
+        self.assertEqual(line.option_group_ids.option_ids.mapped('name'), ['M', 'XL'])
+        self.assertEqual(line.variant_ids.option_ids.name, 'XL')
+        self.assertEqual(line.variant_ids.inventory_count, 3)
+        self.assertTrue(line.custom_field_ids.required)
+
+        # Saving in Odoo keeps the design settings Odoo has no field for.
+        with self.fake_api(self.routes()) as calls:
+            checkout.name = 'Shop 2'
+        design = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]['design']
+        self.assertEqual(design, {
+            'headerStyle': 'big', 'primaryColor': '#123456', 'borderRadius': 12,
+        })

@@ -1,3 +1,4 @@
+import json
 import secrets
 from urllib.parse import quote
 
@@ -5,7 +6,6 @@ from odoo.tools import urls
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_round
 
 from odoo.addons.easycheckout_connector import const
 
@@ -24,6 +24,9 @@ class EasyCheckoutCheckout(models.Model):
 
     name = fields.Char(required=True)
     description = fields.Text()
+    products_title = fields.Char(
+        string="Products Heading", help="Heading above the products on the checkout page."
+    )
     company_id = fields.Many2one(
         comodel_name='res.company', required=True, default=lambda self: self.env.company
     )
@@ -36,13 +39,65 @@ class EasyCheckoutCheckout(models.Model):
     is_published = fields.Boolean(
         string="Online", default=True, help="Customers can open and pay the checkout page."
     )
+
+    # Payment methods.
     pay_card = fields.Boolean(string="Card", default=True)
     pay_twint = fields.Boolean(string="TWINT", default=True)
+    pay_apple_pay = fields.Boolean(string="Apple Pay")
+    pay_google_pay = fields.Boolean(string="Google Pay")
+    pay_klarna = fields.Boolean(string="Klarna")
+    pay_sepa_debit = fields.Boolean(string="SEPA Direct Debit")
+    pay_bancontact = fields.Boolean(string="Bancontact")
+    pay_eps = fields.Boolean(string="EPS")
+    pay_giropay = fields.Boolean(string="Giropay")
+    pay_ideal = fields.Boolean(string="iDEAL")
+    bank_transfer_enabled = fields.Boolean(
+        string="Bank Transfer (Prepayment)",
+        help="Customers order and pay to your bank account afterwards. Confirm the payment on "
+             "the order.",
+    )
+    qr_payment_enabled = fields.Boolean(
+        string="QR Bill", help="Customers get a Swiss QR bill. Confirm the payment on the order."
+    )
+
+    # Fulfillment.
+    product_type = fields.Selection(
+        selection=const.PRODUCT_TYPES, string="Kind of Checkout", required=True,
+        default='digital',
+    )
+    pickup_enabled = fields.Boolean(string="Pickup", default=True)
+    delivery_enabled = fields.Boolean(string="Delivery")
+    category_selection = fields.Selection(
+        selection=const.CATEGORY_SELECTION, string="Products per Category", required=True,
+        default='multiple',
+    )
+
     success_url = fields.Char(string="Thank-You Page", help="Where customers land after paying.")
+    cancel_url = fields.Char(string="Cancel Page", help="Where customers land when they cancel.")
+
+    # Design of the checkout page.
+    design_primary_color = fields.Char(string="Accent Color")
+    design_text_color = fields.Char(string="Text Color")
+    design_background_color = fields.Char(string="Background Color")
+    design_button_color = fields.Char(string="Button Color")
+    design_button_text_color = fields.Char(string="Button Text Color")
+    design_border_radius = fields.Integer(string="Corner Radius (px)")
+    design_logo_url = fields.Char(string="Logo URL")
+    # Design settings Odoo has no field for; kept so that saving in Odoo does not drop them.
+    design_extra = fields.Json(copy=False)
+
+    category_ids = fields.One2many(
+        comodel_name='easycheckout.checkout.category', inverse_name='checkout_id',
+        string="Categories", copy=True,
+    )
     line_ids = fields.One2many(
         comodel_name='easycheckout.checkout.line', inverse_name='checkout_id', string="Products",
         copy=True,
     )
+    ticket_ids = fields.One2many(
+        comodel_name='easycheckout.ticket', inverse_name='checkout_id', string="Tickets"
+    )
+    ticket_count = fields.Integer(compute='_compute_ticket_count')
     easycheckout_id = fields.Integer(string="easyCheckout ID", copy=False, readonly=True)
     slug = fields.Char(copy=False, readonly=True)
     url = fields.Char(string="Checkout Link", compute='_compute_url')
@@ -75,9 +130,14 @@ class EasyCheckoutCheckout(models.Model):
     @api.depends('order_ids.state', 'order_ids.amount_total')
     def _compute_order_count(self):
         for checkout in self:
-            orders = checkout.order_ids.filtered(lambda o: o.state != 'error')
-            checkout.order_count = len(orders)
+            orders = checkout.order_ids.filtered(lambda o: o.state not in ('error', 'waiting'))
+            checkout.order_count = len(checkout.order_ids)
             checkout.amount_sold = sum(orders.mapped('amount_total'))
+
+    @api.depends('ticket_ids')
+    def _compute_ticket_count(self):
+        for checkout in self:
+            checkout.ticket_count = len(checkout.ticket_ids)
 
     # === CRUD === #
 
@@ -118,6 +178,20 @@ class EasyCheckoutCheckout(models.Model):
         action['domain'] = [('checkout_id', '=', self.id)]
         return action
 
+    def action_view_tickets(self):
+        self.ensure_one()
+        self._easycheckout_pull_tickets()
+        action = self.env['ir.actions.act_window']._for_xml_id(
+            'easycheckout_connector.action_easycheckout_ticket'
+        )
+        action['domain'] = [('checkout_id', '=', self.id)]
+        return action
+
+    def action_reload_from_easycheckout(self):
+        """ Replace the Odoo values with the ones of easyCheckout, e.g. after editing there. """
+        for checkout in self.filtered('easycheckout_id'):
+            checkout._easycheckout_pull()
+
     @api.model
     def action_import_from_easycheckout(self):
         """ Link the checkouts that already exist on easyCheckout. """
@@ -130,93 +204,91 @@ class EasyCheckoutCheckout(models.Model):
                 ('active', 'in', (True, False)),
             ]):
                 continue
-            currency = self.env['res.currency'].search(
-                [('name', '=', data.get('currency') or 'CHF')], limit=1
-            )
-            methods = data.get('payment_methods') or ['card']
             checkout = Checkout.create({
                 'name': data['name'],
-                'description': data.get('description'),
                 'company_id': company.id,
-                'currency_id': (currency or company.currency_id).id,
-                'is_published': data.get('is_active', True),
-                'pay_card': 'card' in methods,
-                'pay_twint': 'twint' in methods,
-                'success_url': data.get('success_url'),
                 'easycheckout_id': data['id'],
                 'slug': data['slug'],
             })
-            products = company._easycheckout_request(
-                'GET', '/api/v1/products', params={'checkout_id': data['id'], 'limit': 100}
-            )
-            default_rate = (data.get('vat') or {}).get('rate') or 0.0
-            for product in products.get('data') or []:
-                self.env['easycheckout.checkout.line'].with_context(
-                    easycheckout_no_sync=True
-                ).create({
-                    'checkout_id': checkout.id,
-                    'name': product['name'],
-                    'description': product.get('description'),
-                    'price': product.get('price') or 0.0,
-                    'vat_rate': product.get('vat_rate') if product.get('vat_rate') is not None
-                    else default_rate,
-                    'product_type': product.get('product_type') if product.get('product_type')
-                    in dict(const.PRODUCT_TYPES) else 'physical',
-                    'easycheckout_id': product['id'],
-                })
+            checkout._easycheckout_pull()
         return self.env['ir.actions.act_window']._for_xml_id(
             'easycheckout_connector.action_easycheckout_checkout'
         )
 
-    # === BUSINESS METHODS === #
+    # === PUSH TO EASYCHECKOUT === #
+
+    def _easycheckout_payment_methods(self):
+        self.ensure_one()
+        return [code for code, field in const.PAYMENT_METHOD_FIELDS.items() if self[field]]
 
     def _easycheckout_payload(self):
+        """ Return the checkout in the format of the easyCheckout dashboard API. """
         self.ensure_one()
-        methods = [code for code, field in (('card', 'pay_card'), ('twint', 'pay_twint'))
-                   if self[field]]
-        if not methods:
+        methods = self._easycheckout_payment_methods()
+        if not methods and not (self.bank_transfer_enabled or self.qr_payment_enabled):
             raise UserError(self.env._("Choose at least one payment method."))
         rates = self.line_ids.mapped('vat_rate')
-        rate = rates[0] if rates else 0.0
+        design = dict(self.design_extra or {})
+        for key, field in const.DESIGN_FIELDS.items():
+            if self[field]:
+                design[key] = self[field]
+            else:
+                design.pop(key, None)
         return {
             'name': self.name,
             'description': self.description or None,
-            'is_active': self.is_published and self.active,
+            'productsTitle': self.products_title or None,
+            'isActive': self.is_published and self.active,
             'currency': self.currency_id.name,
-            'payment_methods': methods,
+            'paymentMethods': methods,
+            'bankTransferEnabled': self.bank_transfer_enabled,
+            'qrPaymentEnabled': self.qr_payment_enabled,
             # Prices in Odoo are entered as the price the customer pays.
-            'vat': {'enabled': any(rates), 'rate': rate, 'inclusive': True},
-            'success_url': self.success_url or None,
+            'vatEnabled': any(rates),
+            'vatRate': rates[0] if rates else 0.0,
+            'vatInclusive': True,
+            'productType': self.product_type,
+            'pickupEnabled': self.pickup_enabled,
+            'deliveryEnabled': self.delivery_enabled,
+            'categorySelection': self.category_selection,
+            'successUrl': self.success_url or None,
+            'cancelUrl': self.cancel_url or None,
+            'design': design,
         }
 
     def _easycheckout_push(self):
-        """ Create or update the checkouts and their products on easyCheckout. """
+        """ Create or update the checkouts, their categories and products on easyCheckout. """
         for checkout in self:
             company = checkout.company_id
             if not company._easycheckout_is_connected():
                 raise UserError(self.env._("Connect Odoo with easyCheckout first."))
             payload = checkout._easycheckout_payload()
-            if checkout.easycheckout_id:
-                company._easycheckout_request(
-                    'PUT', f'/api/v1/checkouts/{checkout.easycheckout_id}', json=payload
-                )
-            else:
+            if not checkout.easycheckout_id:
                 data = checkout._easycheckout_create_remote(payload)
                 super(EasyCheckoutCheckout, checkout).write({
                     'easycheckout_id': data['id'], 'slug': data['slug'],
                 })
-            # Linked lines push their own changes; only new ones are left to create.
+            company._easycheckout_request(
+                'PUT', f'/api/checkouts/{checkout.easycheckout_id}', json=payload
+            )
+            # Linked records push their own changes; only new ones are left to create.
+            checkout.category_ids.filtered(lambda c: not c.easycheckout_id)._easycheckout_push()
             checkout.line_ids.filtered(lambda line: not line.easycheckout_id)._easycheckout_push()
 
     def _easycheckout_create_remote(self, payload):
         """ Create the checkout on easyCheckout under a free slug. """
         self.ensure_one()
         base = _slugify(self.name)
+        create_payload = {
+            'name': payload['name'],
+            'currency': payload['currency'],
+            'payment_methods': payload['paymentMethods'] or ['card'],
+        }
         for _attempt in range(3):
             slug = f'{base}-{secrets.token_hex(2)}'
             try:
                 response = self.company_id._easycheckout_request(
-                    'POST', '/api/v1/checkouts', json={**payload, 'slug': slug}
+                    'POST', '/api/v1/checkouts', json={**create_payload, 'slug': slug}
                 )
             except UserError as error:
                 if 'slug' in str(error).lower():
@@ -225,71 +297,148 @@ class EasyCheckoutCheckout(models.Model):
             return response['data']
         raise UserError(self.env._("easyCheckout found no free address for this checkout."))
 
+    # === PULL FROM EASYCHECKOUT === #
 
-class EasyCheckoutCheckoutLine(models.Model):
-    _name = 'easycheckout.checkout.line'
-    _description = "easyCheckout Checkout Product"
-    _order = 'sequence, id'
-    _check_company_auto = True
+    def _easycheckout_pull(self):
+        """ Load the checkout with its categories, products and options from easyCheckout. """
+        self.ensure_one()
+        company = self.company_id
+        data = company._easycheckout_request(
+            'GET', f'/api/checkouts/{self.easycheckout_id}'
+        ).get('checkout') or {}
+        no_sync = self.with_context(easycheckout_no_sync=True)
+        no_sync.write(self._easycheckout_values_from_remote(data))
 
-    checkout_id = fields.Many2one(
-        comodel_name='easycheckout.checkout', required=True, ondelete='cascade', index=True,
-        check_company=True,
-    )
-    company_id = fields.Many2one(related='checkout_id.company_id', store=True)
-    currency_id = fields.Many2one(related='checkout_id.currency_id')
-    sequence = fields.Integer(default=10)
-    product_id = fields.Many2one(
-        comodel_name='product.product', string="Odoo Product",
-        domain="[('sale_ok', '=', True)]",
-        help="Optional. Price, tax and income account come from this product.",
-    )
-    name = fields.Char(required=True)
-    description = fields.Text()
-    price = fields.Monetary(
-        string="Price", required=True, help="The price the customer pays, VAT included."
-    )
-    vat_rate = fields.Float(string="VAT %", digits=(5, 2))
-    product_type = fields.Selection(selection=const.PRODUCT_TYPES, required=True, default='digital')
-    easycheckout_id = fields.Integer(string="easyCheckout ID", copy=False, readonly=True)
+        Category = self.env['easycheckout.checkout.category'].with_context(easycheckout_no_sync=True)
+        categories = {}
+        for sequence, remote in enumerate(data.get('categories') or []):
+            category = self.category_ids.filtered(lambda c: c.easycheckout_id == remote['id'])
+            values = {
+                'name': remote.get('name') or '-',
+                'description': remote.get('description'),
+                'single_product': bool(remote.get('singleProduct')),
+                'allow_quantity': remote.get('allowQuantity') is not False,
+                'sequence': remote.get('sortOrder', sequence),
+            }
+            if category:
+                category.write(values)
+            else:
+                category = Category.create({
+                    **values, 'checkout_id': self.id, 'easycheckout_id': remote['id'],
+                })
+            categories[remote['id']] = category
+        (self.category_ids - Category.browse([c.id for c in categories.values()])).with_context(
+            easycheckout_no_sync=True
+        ).unlink()
 
-    @api.onchange('product_id')
-    def _onchange_product_id(self):
-        if self.product_id:
-            self.update(self._values_from_product(self.product_id, self.checkout_id.company_id))
+        Line = self.env['easycheckout.checkout.line'].with_context(easycheckout_no_sync=True)
+        kept = Line
+        for remote in data.get('products') or []:
+            line = self.line_ids.filtered(lambda l: l.easycheckout_id == remote['id'])
+            values = Line._easycheckout_values_from_remote(remote, categories)
+            if line:
+                line.write(values)
+            else:
+                line = Line.create({**values, 'checkout_id': self.id, 'easycheckout_id': remote['id']})
+            line._easycheckout_set_options_from_remote(remote)
+            kept |= line
+        (self.line_ids - kept).with_context(easycheckout_no_sync=True).unlink()
 
     @api.model
-    def _values_from_product(self, product, company):
-        """ Return name, gross price, VAT rate and type of a checkout product from an Odoo product. """
-        taxes = product.taxes_id.filtered(
-            lambda t: t.company_id == company and t.amount_type == 'percent'
-        )[:1]
-        price = product.lst_price
-        if taxes and not taxes.price_include:
-            price = price * (1 + taxes.amount / 100)
-        return {
-            'name': product.display_name,
-            'price': float_round(price, precision_digits=2),
-            'vat_rate': taxes.amount if taxes else 0.0,
-            'product_type': 'digital' if product.type == 'service' else 'physical',
+    def _easycheckout_values_from_remote(self, data):
+        currency = self.env['res.currency'].with_context(active_test=False).search(
+            [('name', '=', data.get('currency') or 'CHF')], limit=1
+        )
+        methods = data.get('paymentMethods') or []
+        if isinstance(methods, str):
+            methods = json.loads(methods)
+        design = data.get('design') or {}
+        if isinstance(design, str):
+            design = json.loads(design or '{}')
+        values = {
+            'name': data.get('name') or self.name,
+            'description': data.get('description'),
+            'products_title': data.get('productsTitle'),
+            'is_published': data.get('isActive', True),
+            'bank_transfer_enabled': bool(data.get('bankTransferEnabled')),
+            'qr_payment_enabled': bool(data.get('qrPaymentEnabled')),
+            'product_type': data.get('productType') if data.get('productType')
+            in dict(const.PRODUCT_TYPES) else 'physical',
+            'pickup_enabled': data.get('pickupEnabled', True) is not False,
+            'delivery_enabled': bool(data.get('deliveryEnabled')),
+            'category_selection': data.get('categorySelection') if data.get('categorySelection')
+            in dict(const.CATEGORY_SELECTION) else 'multiple',
+            'success_url': data.get('successUrl'),
+            'cancel_url': data.get('cancelUrl'),
+            'design_extra': {k: v for k, v in design.items() if k not in const.DESIGN_FIELDS},
         }
+        if currency:
+            values['currency_id'] = currency.id
+        if data.get('slug'):
+            values['slug'] = data['slug']
+        for code, field in const.PAYMENT_METHOD_FIELDS.items():
+            values[field] = code in methods
+        for key, field in const.DESIGN_FIELDS.items():
+            value = design.get(key)
+            if field == 'design_border_radius':
+                try:
+                    value = int(value or 0)
+                except (TypeError, ValueError):
+                    value = 0
+            values[field] = value or False
+        return values
+
+    def _easycheckout_pull_tickets(self):
+        """ Replace the tickets of the checkout with the current list of easyCheckout. """
+        self.ensure_one()
+        if not self.easycheckout_id:
+            return
+        response = self.company_id._easycheckout_request(
+            'GET', f'/api/events/{self.easycheckout_id}/tickets'
+        )
+        Ticket = self.env['easycheckout.ticket'].sudo()
+        Ticket.search([('checkout_id', '=', self.id)]).unlink()
+        Ticket.create([{
+            'checkout_id': self.id,
+            'code': row.get('codeLesbar') or row.get('code'),
+            'event_name': row.get('kategorie'),
+            'guest_name': row.get('gast'),
+            'email': row.get('email'),
+            'phone': row.get('telefon'),
+            'seats': row.get('plaetze') or 1,
+            'admitted': row.get('eingelassen') or 0,
+            'is_paid': bool(row.get('bezahlt')),
+            'order_number': row.get('bestellnummer'),
+        } for row in response.get('gaeste') or []])
+
+
+
+class EasyCheckoutCheckoutCategory(models.Model):
+    _name = 'easycheckout.checkout.category'
+    _description = "easyCheckout Checkout Category"
+    _order = 'sequence, id'
+
+    checkout_id = fields.Many2one(
+        comodel_name='easycheckout.checkout', required=True, ondelete='cascade', index=True
+    )
+    company_id = fields.Many2one(related='checkout_id.company_id', store=True)
+    sequence = fields.Integer(default=10)
+    name = fields.Char(required=True)
+    description = fields.Char()
+    single_product = fields.Boolean(
+        string="Only One Product", help="Customers choose one product of this category."
+    )
+    allow_quantity = fields.Boolean(
+        string="Quantity", default=True, help="Customers may order more than one piece."
+    )
+    easycheckout_id = fields.Integer(string="easyCheckout ID", copy=False, readonly=True)
 
     @api.model_create_multi
     def create(self, vals_list):
-        # A line created with only a product (e.g. through the API) takes the product's values.
-        for vals in vals_list:
-            if vals.get('product_id') and not vals.get('name'):
-                product = self.env['product.product'].browse(vals['product_id'])
-                checkout = self.env['easycheckout.checkout'].browse(vals.get('checkout_id'))
-                company = checkout.company_id or self.env.company
-                vals.update({
-                    key: value for key, value in self._values_from_product(product, company).items()
-                    if key not in vals or key == 'name'
-                })
-        lines = super().create(vals_list)
+        categories = super().create(vals_list)
         if not self.env.context.get('easycheckout_no_sync'):
-            lines.filtered('checkout_id.easycheckout_id')._easycheckout_push()
-        return lines
+            categories.filtered('checkout_id.easycheckout_id')._easycheckout_push()
+        return categories
 
     def write(self, vals):
         res = super().write(vals)
@@ -298,35 +447,53 @@ class EasyCheckoutCheckoutLine(models.Model):
         return res
 
     def unlink(self):
-        # Check the rights before anything is deleted on easyCheckout.
         self.check_access('unlink')
         if not self.env.context.get('easycheckout_no_sync'):
-            for line in self.filtered('easycheckout_id'):
-                line.company_id._easycheckout_request(
-                    'DELETE', f'/api/v1/products/{line.easycheckout_id}'
+            for category in self.filtered('easycheckout_id'):
+                category.company_id._easycheckout_request(
+                    'DELETE', f'/api/categories/{category.easycheckout_id}'
                 )
         return super().unlink()
 
     def _easycheckout_push(self):
-        for line in self:
-            company = line.company_id
+        for category in self:
+            company = category.company_id
             payload = {
-                'name': line.name,
-                'description': line.description or None,
-                'price': line.price,
-                'vat_rate': line.vat_rate,
-                'product_type': line.product_type,
-                'sort_order': line.sequence,
+                'name': category.name,
+                'description': category.description or None,
+                'singleProduct': category.single_product,
+                'allowQuantity': category.allow_quantity,
+                'sortOrder': category.sequence,
             }
-            if line.easycheckout_id:
+            if category.easycheckout_id:
                 company._easycheckout_request(
-                    'PUT', f'/api/v1/products/{line.easycheckout_id}', json=payload
+                    'PUT', f'/api/categories/{category.easycheckout_id}', json=payload
                 )
             else:
                 response = company._easycheckout_request(
-                    'POST', '/api/v1/products',
-                    json={**payload, 'checkout_id': line.checkout_id.easycheckout_id},
+                    'POST', f'/api/checkouts/{category.checkout_id.easycheckout_id}/categories',
+                    json=payload,
                 )
-                super(EasyCheckoutCheckoutLine, line).write({
-                    'easycheckout_id': response['data']['id'],
+                super(EasyCheckoutCheckoutCategory, category).write({
+                    'easycheckout_id': response['category']['id'],
                 })
+
+
+class EasyCheckoutTicket(models.Model):
+    _name = 'easycheckout.ticket'
+    _description = "easyCheckout Ticket"
+    _order = 'id'
+
+    checkout_id = fields.Many2one(
+        comodel_name='easycheckout.checkout', required=True, ondelete='cascade', index=True
+    )
+    company_id = fields.Many2one(related='checkout_id.company_id', store=True)
+    code = fields.Char(readonly=True)
+    event_name = fields.Char(string="Ticket", readonly=True)
+    guest_name = fields.Char(string="Guest", readonly=True)
+    email = fields.Char(readonly=True)
+    phone = fields.Char(readonly=True)
+    seats = fields.Integer(readonly=True)
+    admitted = fields.Integer(readonly=True)
+    is_paid = fields.Boolean(string="Paid", readonly=True)
+    order_number = fields.Char(string="Order", readonly=True)

@@ -38,13 +38,15 @@ class EasyCheckoutOrder(models.Model):
     payment_method = fields.Char(readonly=True)
     status = fields.Selection(
         selection=[
+            ('pending_transfer', "Awaiting Bank Transfer"),
+            ('pending_qr', "Awaiting QR Bill Payment"),
             ('paid', "Paid"),
             ('partially_refunded', "Partially Refunded"),
             ('refunded', "Refunded"),
         ], default='paid', readonly=True,
     )
     state = fields.Selection(
-        selection=[('booked', "Booked"), ('error', "Not Booked")],
+        selection=[('waiting', "Waiting for Payment"), ('booked', "Booked"), ('error', "Not Booked")],
         default='booked', readonly=True,
     )
     error_message = fields.Text(readonly=True)
@@ -61,6 +63,25 @@ class EasyCheckoutOrder(models.Model):
 
     # === ACTIONS === #
 
+    def action_mark_paid(self):
+        """ Confirm that the bank transfer or QR bill of the customer has arrived. """
+        for order in self.filtered(lambda o: o.state == 'waiting'):
+            company = order.company_id
+            company._easycheckout_request('POST', f'/api/orders/{order.easycheckout_id}/mark-paid')
+            order._easycheckout_import(company, order.easycheckout_id)
+        return True
+
+    def action_refund(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Refund %s", self.name),
+            'res_model': 'easycheckout.refund.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_order_id': self.id},
+        }
+
     def action_retry(self):
         """ Book the orders that failed again, with the current data of easyCheckout. """
         for order in self.filtered(lambda o: o.state == 'error'):
@@ -73,7 +94,10 @@ class EasyCheckoutOrder(models.Model):
 
     @api.model
     def _easycheckout_import(self, company, order_id, data=None):
-        """ Import a paid easyCheckout order and book it, unless it is already imported.
+        """ Import an easyCheckout order and book it once it is paid.
+
+        Orders paid by bank transfer or QR bill are kept as waiting until the merchant confirms
+        the payment; they are booked when they are paid.
 
         :param res.company company: The company the order belongs to.
         :param int order_id: The id of the order on easyCheckout.
@@ -84,12 +108,21 @@ class EasyCheckoutOrder(models.Model):
         order = self.search([
             ('company_id', '=', company.id), ('easycheckout_id', '=', order_id),
         ], limit=1)
-        if order:
+        if order and order.state != 'waiting':
             return order
         if data is None:
             data = company._easycheckout_request('GET', f'/api/v1/orders/{order_id}')['data']
-        if data.get('payment_status') not in ('paid', 'partially_refunded', 'refunded'):
-            return self  # Not paid (yet): nothing to book.
+        status = data.get('payment_status')
+        if order:
+            if status in const.PAID_STATUSES:
+                order.write({
+                    'status': 'paid',  # Refunds are booked when they are reported.
+                    'paid_at': _parse_datetime(data.get('paid_at')) or fields.Datetime.now(),
+                })
+                order._easycheckout_book(data)
+            return order
+        if status not in const.PAID_STATUSES + const.WAITING_STATUSES:
+            return self  # Not paid and not waiting for a transfer: nothing to book.
         currency = self.env['res.currency'].with_context(active_test=False).search(
             [('name', '=', data.get('currency') or 'CHF')], limit=1
         )
@@ -105,8 +138,11 @@ class EasyCheckoutOrder(models.Model):
             'amount_total': data.get('total') or 0.0,
             'paid_at': _parse_datetime(data.get('paid_at') or data.get('created_at')),
             'payment_method': data.get('payment_method'),
+            'status': status if status in const.WAITING_STATUSES else 'paid',
+            'state': 'waiting' if status in const.WAITING_STATUSES else 'booked',
         })
-        order._easycheckout_book(data)
+        if status in const.PAID_STATUSES:
+            order._easycheckout_book(data)
         return order
 
     def _easycheckout_book(self, data):
@@ -302,14 +338,16 @@ class EasyCheckoutOrder(models.Model):
             lambda c: c._easycheckout_is_connected()
         )
         for company in companies:
+            orders = []
             try:
-                response = company._easycheckout_request('GET', '/api/v1/orders', params={
-                    'status': 'paid', 'limit': const.ORDER_POLL_LIMIT,
-                })
+                for status in ('paid',) + const.WAITING_STATUSES:
+                    orders += company._easycheckout_request('GET', '/api/v1/orders', params={
+                        'status': status, 'limit': const.ORDER_POLL_LIMIT,
+                    }).get('data') or []
             except UserError as error:
                 _logger.warning("easyCheckout order sync of %s failed: %s", company.name, error)
                 continue
-            for data in response.get('data') or []:
+            for data in orders:
                 paid_at = _parse_datetime(data.get('paid_at') or data.get('created_at'))
                 if company.easycheckout_import_from and paid_at \
                         and paid_at.date() < company.easycheckout_import_from:
