@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="easycheckout_license_wizard_view_form" model="ir.ui.view">
+        <field name="name">easycheckout.license.wizard.form</field>
+        <field name="model">easycheckout.license.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add License Keys">
+                <p>Each buyer of the product gets one key by email. Generate keys or paste your
+                    own.</p>
+                <group>
+                    <field name="line_id" invisible="1"/>
+                    <field name="count" invisible="codes"/>
+                    <field name="codes" placeholder="One key per line"/>
+                </group>
+                <footer>
+                    <button name="action_add" type="object" string="Add" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="easycheckout_refund_wizard_view_form" model="ir.ui.view">
+        <field name="name">easycheckout.refund.wizard.form</field>
+        <field name="model">easycheckout.refund.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Refund">
+                <p>easyCheckout pays the amount back to the customer. Odoo books a credit note.</p>
+                <group>
+                    <field name="order_id" readonly="1"/>
+                    <field name="amount_refundable"/>
+                    <field name="amount"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_refund" type="object" string="Refund" class="btn-primary"
+                            confirm="The money is sent back to the customer. Continue?"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -23,11 +23,11 @@ class EasyCheckoutConnect(models.TransientModel):
         self.ensure_one()
         password = self.password
         if not password:
-            raise UserError(self.env._("Enter the password of your easyCheckout account."))
+            raise UserError(self.env._("Enter the password of your easyCheckout account (again after a failed attempt)."))
         try:
-            result = self._easycheckout_connect(password)
-            self.password = False
-            return result
+            # Do not write the wizard here as well: the wipe below commits first, and a second
+            # update of the row would fail as a concurrent update and replay the whole request.
+            return self._easycheckout_connect(password)
         finally:
             # The wizard row was saved before this call; wipe the password in its own transaction
             # so it is gone even when connecting fails and this transaction is rolled back.

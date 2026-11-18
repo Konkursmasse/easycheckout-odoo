@@ -5,7 +5,8 @@
         <field name="name">easycheckout.order.list</field>
         <field name="model">easycheckout.order</field>
         <field name="arch" type="xml">
-            <list decoration-danger="state == 'error'" create="False">
+            <list decoration-danger="state == 'error'" decoration-muted="state == 'waiting'"
+                  create="False">
                 <field name="paid_at"/>
                 <field name="name"/>
                 <field name="checkout_id"/>
@@ -18,7 +19,7 @@
                 <field name="invoice_id"/>
                 <field name="payout_id" optional="show"/>
                 <field name="state" widget="badge" decoration-danger="state == 'error'"
-                       decoration-info="state == 'booked'"/>
+                       decoration-info="state == 'booked'" decoration-warning="state == 'waiting'"/>
                 <field name="currency_id" column_invisible="True"/>
             </list>
         </field>
@@ -32,6 +33,13 @@
                 <header>
                     <button name="action_retry" type="object" string="Book Again"
                             class="btn-primary" invisible="state != 'error'"
+                            groups="account.group_account_manager"/>
+                    <button name="action_mark_paid" type="object" string="Mark as Paid"
+                            class="btn-primary" invisible="state != 'waiting'"
+                            groups="account.group_account_manager"
+                            confirm="The customer's payment has arrived on your bank account?"/>
+                    <button name="action_refund" type="object" string="Refund"
+                            invisible="state != 'booked' or status == 'refunded'"
                             groups="account.group_account_manager"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -72,6 +80,7 @@
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="checkout_id"/>
+                <filter name="waiting" string="Waiting for Payment" domain="[('state', '=', 'waiting')]"/>
                 <filter name="not_booked" string="Not Booked" domain="[('state', '=', 'error')]"/>
                 <filter name="refunded" string="Refunded" domain="[('status', '!=', 'paid')]"/>
                 <filter name="not_paid_out" string="Not Paid Out" domain="[('payout_id', '=', False)]"/>

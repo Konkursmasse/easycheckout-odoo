@@ -40,7 +40,8 @@ class EasyCheckoutConnectorCommon(AccountTestInvoicingCommon):
         """
         calls = []
 
-        def request(company, method, endpoint, json=None, params=None, token=None, public=False):
+        def request(company, method, endpoint, json=None, params=None, token=None, public=False,
+                    files=None):
             calls.append((method, endpoint, json, params))
             answer = routes.get((method, endpoint))
             if answer is None:
