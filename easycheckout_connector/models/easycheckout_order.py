@@ -186,7 +186,8 @@ class EasyCheckoutOrder(models.Model):
         company = self.company_id
         currency = self.currency_id
         order_rate = self._easycheckout_order_vat_rate(data)
-        inclusive = self.checkout_id.vat_inclusive is not False
+        # Without a checkout (e.g. a payment link) the prices include VAT, as on easyCheckout.
+        inclusive = not self.checkout_id or self.checkout_id.vat_inclusive
         commands = []
         items_total = 0.0
         for item in data.get('items') or []:

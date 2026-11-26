@@ -99,7 +99,7 @@ class EasyCheckoutCheckoutLine(models.Model):
         if self.product_id:
             self.update(self._values_from_product(
                 self.product_id, self.checkout_id.company_id,
-                vat_inclusive=self.checkout_id.vat_inclusive is not False,
+                vat_inclusive=not self.checkout_id or self.checkout_id.vat_inclusive,
             ))
 
     @api.model

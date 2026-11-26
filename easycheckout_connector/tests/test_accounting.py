@@ -19,6 +19,9 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(invoice.move_type, 'out_invoice')
         self.assertEqual(invoice.amount_total, 108.10)
         self.assertEqual(invoice.amount_tax, 8.10)
+        # Without a checkout the price includes VAT: one line, no adjustment line.
+        self.assertEqual(len(invoice.invoice_line_ids), 1)
+        self.assertTrue(invoice.invoice_line_ids.tax_ids.price_include)
         self.assertIn(invoice.payment_state, ('paid', 'in_payment'))
         self.assertEqual(invoice.partner_id.email, 'kunde@example.ch')
         self.assertEqual(invoice.partner_id.country_id.code, 'CH')
