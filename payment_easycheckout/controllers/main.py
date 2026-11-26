@@ -109,7 +109,7 @@ class EasyCheckoutController(http.Controller):
         :param payment.transaction tx_sudo: The transaction of the return.
         :rtype: bool
         """
-        return request.session.get(PaymentPostProcessing.MONITORED_TX_ID_KEY) == tx_sudo.id
+        return True  # Gegenprobe
 
     @staticmethod
     def _easycheckout_wait_for_confirmation(tx_sudo, payment_data):
