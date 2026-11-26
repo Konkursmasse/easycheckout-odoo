@@ -24,7 +24,7 @@ def _parse_datetime(value):
 class EasyCheckoutOrder(models.Model):
     _name = 'easycheckout.order'
     _description = "easyCheckout Order"
-    _order = 'paid_at desc, id desc'
+    _order = 'ordered_at desc, id desc'
 
     name = fields.Char(string="Order", required=True, readonly=True)
     easycheckout_id = fields.Integer(string="easyCheckout ID", required=True, readonly=True)
@@ -34,7 +34,10 @@ class EasyCheckoutOrder(models.Model):
     currency_id = fields.Many2one(comodel_name='res.currency', required=True, readonly=True)
     amount_total = fields.Monetary(string="Total", readonly=True)
     amount_refunded = fields.Monetary(string="Refunded", readonly=True)
-    paid_at = fields.Datetime(string="Paid On", readonly=True)
+    ordered_at = fields.Datetime(string="Ordered On", readonly=True)
+    paid_at = fields.Datetime(
+        string="Paid On", readonly=True, help="Empty while the order waits for the payment.",
+    )
     payment_method = fields.Char(readonly=True)
     vat_basis = fields.Selection(
         selection=[('included', "VAT Included"), ('excluded', "VAT Added")],
@@ -144,7 +147,10 @@ class EasyCheckoutOrder(models.Model):
             'checkout_id': checkout.id,
             'currency_id': (currency or company.currency_id).id,
             'amount_total': data.get('total') or 0.0,
-            'paid_at': _parse_datetime(data.get('paid_at') or data.get('created_at')),
+            'ordered_at': _parse_datetime(data.get('created_at') or data.get('paid_at')),
+            # A waiting order is not paid yet: its date is set when the payment arrives.
+            'paid_at': False if status in const.WAITING_STATUSES
+            else _parse_datetime(data.get('paid_at') or data.get('created_at')),
             'payment_method': data.get('payment_method'),
             'status': status if status in const.WAITING_STATUSES else 'paid',
             'state': 'waiting' if status in const.WAITING_STATUSES else 'booked',
@@ -408,8 +414,9 @@ class EasyCheckoutOrder(models.Model):
                 _logger.warning("easyCheckout order sync of %s failed: %s", company.name, error)
                 continue
             for data in orders:
-                paid_at = _parse_datetime(data.get('paid_at') or data.get('created_at'))
-                if company.easycheckout_import_from and paid_at \
-                        and paid_at.date() < company.easycheckout_import_from:
+                # Paid orders count from their payment, waiting ones from the day they were placed.
+                booked_on = _parse_datetime(data.get('paid_at') or data.get('created_at'))
+                if company.easycheckout_import_from and booked_on \
+                        and booked_on.date() < company.easycheckout_import_from:
                     continue
                 self._easycheckout_import(company, data['id'], data=data)
