@@ -1,8 +1,6 @@
 import time
 from unittest.mock import patch
 
-import odoo
-
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
@@ -211,9 +209,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         # (save_session=False) must still read it, otherwise the customer would never wait.
         tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
         url = self._build_url(EasyCheckoutController._return_url)
-        self.authenticate(None, None)
-        self.session[PaymentStatus.MONITORED_TX_ID_KEY] = tx.id
-        odoo.http.root.session_store.save(self.session)
+        self.authenticate(None, None, session_extra={PaymentStatus.MONITORED_TX_ID_KEY: tx.id})
         pending = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
         paid = {'data': {'payment_status': 'paid', 'total': self.amount, 'currency': 'CHF'}}
         with patch(SEND_API_REQUEST, side_effect=[pending, paid]) as api, patch(SLEEP):
