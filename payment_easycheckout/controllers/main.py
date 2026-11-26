@@ -9,7 +9,7 @@ from odoo.exceptions import ValidationError
 from odoo.http import request
 
 from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.controllers.post_processing import PaymentPostProcessing
+from odoo.addons.payment.controllers.payment_status import PaymentStatus
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_easycheckout import const
 
@@ -109,7 +109,7 @@ class EasyCheckoutController(http.Controller):
         :param payment.transaction tx_sudo: The transaction of the return.
         :rtype: bool
         """
-        return request.session.get(PaymentPostProcessing.MONITORED_TX_ID_KEY) == tx_sudo.id
+        return request.session.get(PaymentStatus.MONITORED_TX_ID_KEY) == tx_sudo.id
 
     @staticmethod
     def _easycheckout_wait_for_confirmation(tx_sudo, payment_data):

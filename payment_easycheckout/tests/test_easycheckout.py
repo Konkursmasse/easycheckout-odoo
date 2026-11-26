@@ -8,7 +8,7 @@ from odoo.tests import tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.controllers.post_processing import PaymentPostProcessing
+from odoo.addons.payment.controllers.payment_status import PaymentStatus
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_easycheckout.controllers.main import EasyCheckoutController
 from odoo.addons.payment_easycheckout.tests.common import EasyCheckoutCommon
@@ -212,7 +212,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
         url = self._build_url(EasyCheckoutController._return_url)
         self.authenticate(None, None)
-        self.session[PaymentPostProcessing.MONITORED_TX_ID_KEY] = tx.id
+        self.session[PaymentStatus.MONITORED_TX_ID_KEY] = tx.id
         odoo.http.root.session_store.save(self.session)
         pending = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
         paid = {'data': {'payment_status': 'paid', 'total': self.amount, 'currency': 'CHF'}}
