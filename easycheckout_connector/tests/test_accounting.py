@@ -130,6 +130,48 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(order.credit_note_ids.amount_tax, 16.20)
         self.assertAlmostEqual(self.clearing_balance(), 0.0)
 
+    def test_order_tells_whether_its_prices_include_vat(self):
+        # The checkout was switched to prices with VAT after the order: the order still counts.
+        checkout = self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
+            'name': 'B2B', 'easycheckout_id': 79, 'slug': 'b2b-0002', 'vat_inclusive': True,
+            'line_ids': [(0, 0, {'name': 'Beratung', 'price': 100.0, 'vat_rate': 8.1,
+                                 'easycheckout_id': 33})],
+        })
+        items = [{'productId': 33, 'name': 'Beratung', 'price': 100.0, 'quantity': 2,
+                  'total': 200.0}]
+        order = self.import_order(self.order_data(
+            total=216.20, vat_amount=16.20, subtotal=200.0, items=items, checkout_id=79,
+            vat_inclusive=False,
+        ))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        self.assertEqual(order.vat_basis, 'excluded')
+        invoice = order.invoice_id
+        self.assertEqual(len(invoice.invoice_line_ids), 1, "No adjustment line for the VAT")
+        self.assertFalse(invoice.invoice_line_ids.tax_ids.price_include)
+        self.assertEqual((invoice.amount_untaxed, invoice.amount_tax), (200.0, 16.20))
+
+        # And the other way round: prices with VAT although the checkout now adds it on top.
+        checkout.with_context(easycheckout_no_sync=True).vat_inclusive = False
+        items = [{'productId': 33, 'name': 'Beratung', 'price': 108.10, 'quantity': 1,
+                  'total': 108.10}]
+        order = self.import_order(self.order_data(
+            order_id=502, total=108.10, vat_amount=8.10, items=items, checkout_id=79,
+            vat_inclusive=True,
+        ))
+        self.assertEqual(order.vat_basis, 'included')
+        self.assertEqual(len(order.invoice_id.invoice_line_ids), 1)
+        self.assertTrue(order.invoice_id.invoice_line_ids.tax_ids.price_include)
+        self.assertEqual(order.invoice_id.amount_total, 108.10)
+
+        # Older orders without the field: the checkout decides, as before.
+        order = self.import_order(self.order_data(
+            order_id=503, total=108.10, vat_amount=8.10, items=items, checkout_id=79,
+            vat_inclusive=None,
+        ))
+        self.assertFalse(order.vat_basis)
+        self.assertFalse(order.invoice_id.invoice_line_ids[0].tax_ids.price_include)
+
     # === REFUNDS === #
 
     def test_partial_then_full_refund_books_credit_notes(self):

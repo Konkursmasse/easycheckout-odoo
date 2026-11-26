@@ -36,6 +36,12 @@ class EasyCheckoutOrder(models.Model):
     amount_refunded = fields.Monetary(string="Refunded", readonly=True)
     paid_at = fields.Datetime(string="Paid On", readonly=True)
     payment_method = fields.Char(readonly=True)
+    vat_basis = fields.Selection(
+        selection=[('included', "VAT Included"), ('excluded', "VAT Added")],
+        string="Item Prices", readonly=True,
+        help="As easyCheckout recorded it with the order. Empty for older orders: the setting "
+             "of the checkout applies then.",
+    )
     status = fields.Selection(
         selection=[
             ('pending_transfer', "Awaiting Bank Transfer"),
@@ -150,6 +156,9 @@ class EasyCheckoutOrder(models.Model):
     def _easycheckout_book(self, data):
         """ Book the invoice and the payment of the order; keep the error on failure. """
         self.ensure_one()
+        inclusive = data.get('vat_inclusive', data.get('vatInclusive'))
+        if isinstance(inclusive, bool):
+            self.vat_basis = 'included' if inclusive else 'excluded'
         try:
             with self.env.cr.savepoint():
                 self._easycheckout_book_invoice(data)
@@ -186,8 +195,7 @@ class EasyCheckoutOrder(models.Model):
         company = self.company_id
         currency = self.currency_id
         order_rate = self._easycheckout_order_vat_rate(data)
-        # Without a checkout (e.g. a payment link) the prices include VAT, as on easyCheckout.
-        inclusive = not self.checkout_id or self.checkout_id.vat_inclusive
+        inclusive = self._easycheckout_vat_inclusive()
         commands = []
         items_total = 0.0
         for item in data.get('items') or []:
@@ -221,6 +229,17 @@ class EasyCheckoutOrder(models.Model):
                 'tax_ids': [Command.set(self._easycheckout_tax(order_rate).ids)],
             }))
         return commands
+
+    def _easycheckout_vat_inclusive(self):
+        """ Return whether the item prices of the order include VAT.
+
+        The order says so since easyCheckout records it; for older orders the checkout decides,
+        and without a checkout (e.g. a payment link) the prices include VAT, as on easyCheckout.
+        """
+        self.ensure_one()
+        if self.vat_basis:
+            return self.vat_basis == 'included'
+        return not self.checkout_id or self.checkout_id.vat_inclusive
 
     def _easycheckout_order_vat_rate(self, data):
         """ Return the VAT rate of an order: the one of its checkout, else derived from its VAT. """
