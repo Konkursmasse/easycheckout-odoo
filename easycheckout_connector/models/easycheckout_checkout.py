@@ -60,6 +60,12 @@ class EasyCheckoutCheckout(models.Model):
         string="QR Bill", help="Customers get a Swiss QR bill. Confirm the payment on the order."
     )
 
+    vat_inclusive = fields.Boolean(
+        string="Prices Include VAT", default=True,
+        help="On: the product prices are what the customer pays. Off: the VAT is added on top "
+             "of the prices at checkout.",
+    )
+
     # Fulfillment.
     product_type = fields.Selection(
         selection=const.PRODUCT_TYPES, string="Kind of Checkout", required=True,
@@ -76,12 +82,25 @@ class EasyCheckoutCheckout(models.Model):
     cancel_url = fields.Char(string="Cancel Page", help="Where customers land when they cancel.")
 
     # Design of the checkout page.
-    design_primary_color = fields.Char(string="Accent Color")
-    design_text_color = fields.Char(string="Text Color")
-    design_background_color = fields.Char(string="Background Color")
-    design_button_color = fields.Char(string="Button Color")
-    design_button_text_color = fields.Char(string="Button Text Color")
-    design_border_radius = fields.Integer(string="Corner Radius (px)")
+    # Defaults as easyCheckout gives them; a checkout created through the API has none.
+    design_primary_color = fields.Char(
+        string="Accent Color", default=const.DESIGN_DEFAULTS['primaryColor']
+    )
+    design_text_color = fields.Char(
+        string="Text Color", default=const.DESIGN_DEFAULTS['textColor']
+    )
+    design_background_color = fields.Char(
+        string="Background Color", default=const.DESIGN_DEFAULTS['backgroundColor']
+    )
+    design_button_color = fields.Char(
+        string="Button Color", default=const.DESIGN_DEFAULTS['buttonColor']
+    )
+    design_button_text_color = fields.Char(
+        string="Button Text Color", default=const.DESIGN_DEFAULTS['buttonTextColor']
+    )
+    design_border_radius = fields.Integer(
+        string="Corner Radius (px)", default=const.DESIGN_DEFAULTS['borderRadius']
+    )
     design_logo_url = fields.Char(string="Logo URL")
     # Design settings Odoo has no field for; kept so that saving in Odoo does not drop them.
     design_extra = fields.Json(copy=False)
@@ -232,6 +251,9 @@ class EasyCheckoutCheckout(models.Model):
         for key, field in const.DESIGN_FIELDS.items():
             if self[field]:
                 design[key] = self[field]
+            elif key in const.DESIGN_DEFAULTS and key != 'borderRadius':
+                # An emptied color must not leave the checkout page without one (white on white).
+                design[key] = const.DESIGN_DEFAULTS[key]
             else:
                 design.pop(key, None)
         return {
@@ -243,10 +265,9 @@ class EasyCheckoutCheckout(models.Model):
             'paymentMethods': methods,
             'bankTransferEnabled': self.bank_transfer_enabled,
             'qrPaymentEnabled': self.qr_payment_enabled,
-            # Prices in Odoo are entered as the price the customer pays.
             'vatEnabled': any(rates),
             'vatRate': rates[0] if rates else 0.0,
-            'vatInclusive': True,
+            'vatInclusive': self.vat_inclusive,
             'productType': self.product_type,
             'pickupEnabled': self.pickup_enabled,
             'deliveryEnabled': self.delivery_enabled,
@@ -362,6 +383,7 @@ class EasyCheckoutCheckout(models.Model):
             'is_published': data.get('isActive', True),
             'bank_transfer_enabled': bool(data.get('bankTransferEnabled')),
             'qr_payment_enabled': bool(data.get('qrPaymentEnabled')),
+            'vat_inclusive': data.get('vatInclusive') is not False,
             'product_type': data.get('productType') if data.get('productType')
             in dict(const.PRODUCT_TYPES) else 'physical',
             'pickup_enabled': data.get('pickupEnabled', True) is not False,
@@ -382,10 +404,12 @@ class EasyCheckoutCheckout(models.Model):
             value = design.get(key)
             if field == 'design_border_radius':
                 try:
-                    value = int(value or 0)
+                    value = int(value) if value not in (None, '') else None
                 except (TypeError, ValueError):
-                    value = 0
-            values[field] = value or False
+                    value = None
+                values[field] = const.DESIGN_DEFAULTS[key] if value is None else value
+                continue
+            values[field] = value or const.DESIGN_DEFAULTS.get(key) or False
         return values
 
     def _easycheckout_pull_tickets(self):

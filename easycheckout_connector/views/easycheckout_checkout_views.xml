@@ -52,6 +52,7 @@
                             <field name="is_published"/>
                             <field name="product_type"/>
                             <field name="currency_id" options="{'no_create': True}"/>
+                            <field name="vat_inclusive"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group invisible="not qr_url">

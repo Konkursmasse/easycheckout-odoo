@@ -53,6 +53,17 @@ DESIGN_FIELDS = {
     'logoUrl': 'design_logo_url',
 }
 
+# The design easyCheckout gives a checkout created in its dashboard. A checkout created through
+# the API starts without one, and the checkout page has no fallback for some of these colors.
+DESIGN_DEFAULTS = {
+    'primaryColor': '#4F46E5',
+    'textColor': '#111827',
+    'backgroundColor': '#FFFFFF',
+    'buttonColor': '#4F46E5',
+    'buttonTextColor': '#FFFFFF',
+    'borderRadius': 12,
+}
+
 PAID_STATUSES = ('paid', 'partially_refunded', 'refunded')
 # Orders paid by bank transfer or QR bill wait until the merchant confirms the payment.
 WAITING_STATUSES = ('pending_transfer', 'pending_qr')
