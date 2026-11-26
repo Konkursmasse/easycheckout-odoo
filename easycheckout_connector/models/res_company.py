@@ -53,7 +53,8 @@ class ResCompany(models.Model):
         self.ensure_one()
         return bool(self.sudo().easycheckout_api_key)
 
-    def _easycheckout_request(self, method, endpoint, json=None, params=None, token=None, public=False):
+    def _easycheckout_request(self, method, endpoint, json=None, params=None, token=None, public=False,
+                              files=None):
         """ Send a request to the easyCheckout API.
 
         :param str method: The HTTP method.
@@ -62,6 +63,7 @@ class ResCompany(models.Model):
         :param dict params: The query parameters, if any.
         :param str token: A login token to use instead of the API key of the company.
         :param bool public: Send the request without credentials (to sign in).
+        :param dict files: Files to upload as multipart form data, instead of a JSON body.
         :return: The decoded JSON response.
         :rtype: dict
         :raise UserError: If the request fails.
@@ -82,7 +84,8 @@ class ResCompany(models.Model):
             headers['Authorization'] = f'Bearer {token or company.easycheckout_api_key}'
         try:
             response = requests.request(
-                method, url, json=json, params=params, headers=headers, timeout=30
+                method, url, json=None if files else json, params=params, files=files,
+                headers=headers, timeout=30,
             )
         except requests.exceptions.RequestException:
             _logger.exception("Unable to reach easyCheckout at %s", url)

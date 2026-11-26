@@ -3,19 +3,59 @@ DEFAULT_API_URL = 'https://easycheckout.io'
 # The key of the connector may manage checkouts and read orders and payouts.
 INTEGRATION = 'odoo_connector'
 
-WEBHOOK_EVENTS = ['order.paid', 'order.refunded', 'order.partially_refunded']
+WEBHOOK_EVENTS = ['order.created', 'order.paid', 'order.refunded', 'order.partially_refunded']
 WEBHOOK_TOLERANCE = 300  # Seconds.
 
-PAYMENT_METHODS = [
-    ('card', "Card"),
-    ('twint', "TWINT"),
-]
+# Payment method on easyCheckout -> field of the checkout in Odoo.
+PAYMENT_METHOD_FIELDS = {
+    'card': 'pay_card',
+    'twint': 'pay_twint',
+    'apple_pay': 'pay_apple_pay',
+    'google_pay': 'pay_google_pay',
+    'klarna': 'pay_klarna',
+    'sepa_debit': 'pay_sepa_debit',
+    'bancontact': 'pay_bancontact',
+    'eps': 'pay_eps',
+    'giropay': 'pay_giropay',
+    'ideal': 'pay_ideal',
+}
 
 PRODUCT_TYPES = [
-    ('digital', "Digital"),
+    ('digital', "Digital / Service"),
     ('physical', "Physical"),
+    ('food', "Food"),
     ('tickets', "Tickets"),
 ]
+
+RECURRING_INTERVALS = [
+    ('month', "Monthly"),
+    ('year', "Yearly"),
+]
+
+CATEGORY_SELECTION = [
+    ('multiple', "Several products"),
+    ('single', "One product"),
+]
+
+CUSTOM_FIELD_TYPES = [
+    ('text', "Text"),
+    ('checkbox', "Checkboxes"),
+]
+
+# Design of the checkout page: key on easyCheckout -> field in Odoo.
+DESIGN_FIELDS = {
+    'primaryColor': 'design_primary_color',
+    'textColor': 'design_text_color',
+    'backgroundColor': 'design_background_color',
+    'buttonColor': 'design_button_color',
+    'buttonTextColor': 'design_button_text_color',
+    'borderRadius': 'design_border_radius',
+    'logoUrl': 'design_logo_url',
+}
+
+PAID_STATUSES = ('paid', 'partially_refunded', 'refunded')
+# Orders paid by bank transfer or QR bill wait until the merchant confirms the payment.
+WAITING_STATUSES = ('pending_transfer', 'pending_qr')
 
 # Orders polled per run; the webhook is the main path, polling only catches up.
 ORDER_POLL_LIMIT = 50

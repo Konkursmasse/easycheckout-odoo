@@ -1,3 +1,4 @@
+from odoo.exceptions import AccessError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -186,3 +187,54 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertFalse(self.env['easycheckout.order'].search([
             ('company_id', '=', self.company.id),
         ]))
+
+    # === BANK TRANSFER AND REFUNDS FROM ODOO === #
+
+    def test_bank_transfer_order_waits_until_marked_paid(self):
+        waiting = self.order_data(
+            payment_status='pending_transfer', payment_method='bank_transfer', paid_at=None,
+        )
+        order = self.import_order(waiting)
+
+        self.assertEqual(order.state, 'waiting')
+        self.assertEqual(order.status, 'pending_transfer')
+        self.assertFalse(order.invoice_id)
+
+        paid = {**waiting, 'payment_status': 'paid', 'paid_at': '2026-10-28T10:00:00.000Z'}
+        routes = {
+            ('POST', '/api/orders/501/mark-paid'): {'success': True},
+            ('GET', '/api/v1/orders/501'): {'data': paid},
+        }
+        with self.fake_api(routes):
+            order.action_mark_paid()
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        self.assertEqual(order.status, 'paid')
+        self.assertIn(order.invoice_id.payment_state, ('paid', 'in_payment'))
+
+    def test_refund_from_odoo(self):
+        order = self.import_order(self.order_data())
+        wizard = self.env['easycheckout.refund.wizard'].create({
+            'order_id': order.id, 'amount': 8.10,
+        })
+        with self.fake_api({('POST', '/api/orders/501/refund'): {'success': True}}) as calls:
+            wizard.action_refund()
+
+        self.assertEqual(calls[0][2], {'amount': 8.10})
+        self.assertEqual(order.amount_refunded, 8.10)
+        self.assertEqual(order.status, 'partially_refunded')
+        # The webhook reports the same refund afterwards: nothing is booked twice.
+        order._easycheckout_apply_refund(8.10)
+        self.assertEqual(len(order.credit_note_ids), 1)
+
+    def test_invoicing_user_cannot_mark_paid(self):
+        order = self.import_order(self.order_data(payment_status='pending_transfer', paid_at=None))
+        user = self.env['res.users'].create({
+            'name': 'Rechnungen', 'login': 'rechnungen@example.ch',
+            'company_id': self.company.id, 'company_ids': [(6, 0, self.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('account.group_account_invoice').id])],
+        })
+        with self.fake_api({}) as calls, self.assertRaises(AccessError):
+            order.with_user(user).action_mark_paid()
+
+        self.assertFalse(calls, "easyCheckout must not be told anything.")
