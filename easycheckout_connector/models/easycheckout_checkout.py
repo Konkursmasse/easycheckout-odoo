@@ -168,9 +168,25 @@ class EasyCheckoutCheckout(models.Model):
         return checkouts
 
     def write(self, vals):
+        # Products of the old kind follow a new kind of checkout: easyCheckout decides per product
+        # (e.g. tickets are only issued for products of the kind "tickets"), so a checkout switched
+        # to tickets with products left on "digital" sold without issuing a ticket. Products set
+        # to another kind on purpose keep it. Not when loading from easyCheckout: it is the truth.
+        old_kinds = {}
+        if 'product_type' in vals and not self.env.context.get('easycheckout_no_sync'):
+            old_kinds = {
+                checkout: checkout.product_type for checkout in self
+                if checkout.product_type != vals['product_type']
+            }
         res = super().write(vals)
         if not self.env.context.get('easycheckout_no_sync'):
             self._easycheckout_push()
+        for checkout, old_kind in old_kinds.items():
+            # After the write: a line changed in the same save keeps its new kind. Writing the
+            # lines sends each changed product to easyCheckout.
+            checkout.line_ids.filtered(lambda line: line.product_type == old_kind).write({
+                'product_type': checkout.product_type,
+            })
         return res
 
     def unlink(self):
