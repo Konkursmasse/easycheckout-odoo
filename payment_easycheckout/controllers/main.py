@@ -74,9 +74,10 @@ class EasyCheckoutController(http.Controller):
         except ValueError:
             _logger.warning("Received an easyCheckout webhook with an invalid body.")
             raise Forbidden()
-        # Only the event, not its data: it holds the customer's name and e-mail address.
+        # Only the event, not its data: it holds the customer's name and e-mail address. The
+        # body is not verified yet, hence %r: no line breaks of a stranger in the log.
         _logger.info(
-            "notification received from easyCheckout: %s %s", event.get('type'), event.get('id')
+            "notification received from easyCheckout: %r %r", event.get('type'), event.get('id')
         )
 
         status = const.EVENT_STATUS_MAPPING.get(event.get('type'))
