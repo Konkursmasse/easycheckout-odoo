@@ -54,6 +54,7 @@
                             <field name="checkout_id"/>
                             <field name="paid_at"/>
                             <field name="payment_method"/>
+                            <field name="vat_basis" invisible="not vat_basis"/>
                         </group>
                         <group>
                             <field name="amount_total"/>

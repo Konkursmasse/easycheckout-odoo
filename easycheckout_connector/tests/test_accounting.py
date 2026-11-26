@@ -19,6 +19,9 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(invoice.move_type, 'out_invoice')
         self.assertEqual(invoice.amount_total, 108.10)
         self.assertEqual(invoice.amount_tax, 8.10)
+        # Without a checkout the price includes VAT: one line, no adjustment line.
+        self.assertEqual(len(invoice.invoice_line_ids), 1)
+        self.assertTrue(invoice.invoice_line_ids.tax_ids.price_include)
         self.assertIn(invoice.payment_state, ('paid', 'in_payment'))
         self.assertEqual(invoice.partner_id.email, 'kunde@example.ch')
         self.assertEqual(invoice.partner_id.country_id.code, 'CH')
@@ -70,6 +73,104 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(line.product_id, product)
         self.assertEqual(line.tax_ids.amount, 2.6)
         self.assertEqual(order.invoice_id.amount_total, 40.0)
+
+    def test_own_taxes_get_a_group_named_after_the_rate(self):
+        # Without a group Odoo took the first one of the company, and the invoice totals showed
+        # e.g. "Tax 15%" for 8.1% VAT.
+        Group = self.env['account.tax.group']
+        Group.create({'name': 'Tax 15%', 'company_id': self.company.id, 'sequence': 0})
+        order = self.import_order(self.order_data())
+        tax = order.invoice_id.invoice_line_ids.tax_ids
+        self.assertEqual(tax.tax_group_id.name, 'VAT 8.1%')
+        self.assertEqual(tax.tax_group_id.company_id, self.company)
+
+        # The excluded tax of the same rate shares the group.
+        excluded = order._easycheckout_tax(8.1, inclusive=False)
+        self.assertNotEqual(excluded, tax)
+        self.assertEqual(excluded.tax_group_id, tax.tax_group_id)
+
+        # A tax of ours from before, with the wrong group, is corrected when used.
+        tax.tax_group_id = Group.search([('name', '=', 'Tax 15%')], limit=1)
+        self.assertEqual(order._easycheckout_tax(8.1), tax)
+        self.assertEqual(tax.tax_group_id.name, 'VAT 8.1%')
+
+        # Another tax of the same rate keeps its group: it is not ours.
+        foreign = self.env['account.tax'].create({
+            'name': 'TVA 2.6%', 'amount': 2.6, 'type_tax_use': 'sale',
+            'price_include_override': 'tax_included', 'company_id': self.company.id,
+        })
+        foreign_group = foreign.tax_group_id
+        self.assertEqual(order._easycheckout_tax(2.6), foreign)
+        self.assertEqual(foreign.tax_group_id, foreign_group)
+
+    def test_net_prices_get_the_vat_on_top(self):
+        # A checkout with prices without VAT: the items carry net prices, the VAT comes on top.
+        self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
+            'name': 'B2B', 'easycheckout_id': 78, 'slug': 'b2b-0001', 'vat_inclusive': False,
+            'line_ids': [(0, 0, {'name': 'Beratung', 'price': 100.0, 'vat_rate': 8.1,
+                                 'easycheckout_id': 32})],
+        })
+        items = [{'productId': 32, 'name': 'Beratung', 'price': 100.0, 'quantity': 2,
+                  'total': 200.0}]
+        order = self.import_order(self.order_data(
+            total=216.20, vat_amount=16.20, subtotal=200.0, items=items, checkout_id=78
+        ))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        invoice = order.invoice_id
+        self.assertEqual(len(invoice.invoice_line_ids), 1, "No adjustment line for the VAT")
+        self.assertFalse(invoice.invoice_line_ids.tax_ids.price_include)
+        self.assertEqual(invoice.amount_untaxed, 200.0)
+        self.assertEqual(invoice.amount_tax, 16.20)
+        self.assertEqual(invoice.amount_total, 216.20)
+
+        # The refunded amount is what the customer paid back, VAT included.
+        order._easycheckout_apply_refund(216.20)
+        self.assertEqual(order.credit_note_ids.amount_total, 216.20)
+        self.assertEqual(order.credit_note_ids.amount_tax, 16.20)
+        self.assertAlmostEqual(self.clearing_balance(), 0.0)
+
+    def test_order_tells_whether_its_prices_include_vat(self):
+        # The checkout was switched to prices with VAT after the order: the order still counts.
+        checkout = self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
+            'name': 'B2B', 'easycheckout_id': 79, 'slug': 'b2b-0002', 'vat_inclusive': True,
+            'line_ids': [(0, 0, {'name': 'Beratung', 'price': 100.0, 'vat_rate': 8.1,
+                                 'easycheckout_id': 33})],
+        })
+        items = [{'productId': 33, 'name': 'Beratung', 'price': 100.0, 'quantity': 2,
+                  'total': 200.0}]
+        order = self.import_order(self.order_data(
+            total=216.20, vat_amount=16.20, subtotal=200.0, items=items, checkout_id=79,
+            vat_inclusive=False,
+        ))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        self.assertEqual(order.vat_basis, 'excluded')
+        invoice = order.invoice_id
+        self.assertEqual(len(invoice.invoice_line_ids), 1, "No adjustment line for the VAT")
+        self.assertFalse(invoice.invoice_line_ids.tax_ids.price_include)
+        self.assertEqual((invoice.amount_untaxed, invoice.amount_tax), (200.0, 16.20))
+
+        # And the other way round: prices with VAT although the checkout now adds it on top.
+        checkout.with_context(easycheckout_no_sync=True).vat_inclusive = False
+        items = [{'productId': 33, 'name': 'Beratung', 'price': 108.10, 'quantity': 1,
+                  'total': 108.10}]
+        order = self.import_order(self.order_data(
+            order_id=502, total=108.10, vat_amount=8.10, items=items, checkout_id=79,
+            vat_inclusive=True,
+        ))
+        self.assertEqual(order.vat_basis, 'included')
+        self.assertEqual(len(order.invoice_id.invoice_line_ids), 1)
+        self.assertTrue(order.invoice_id.invoice_line_ids.tax_ids.price_include)
+        self.assertEqual(order.invoice_id.amount_total, 108.10)
+
+        # Older orders without the field: the checkout decides, as before.
+        order = self.import_order(self.order_data(
+            order_id=503, total=108.10, vat_amount=8.10, items=items, checkout_id=79,
+            vat_inclusive=None,
+        ))
+        self.assertFalse(order.vat_basis)
+        self.assertFalse(order.invoice_id.invoice_line_ids[0].tax_ids.price_include)
 
     # === REFUNDS === #
 

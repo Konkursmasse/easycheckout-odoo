@@ -36,6 +36,12 @@ class EasyCheckoutOrder(models.Model):
     amount_refunded = fields.Monetary(string="Refunded", readonly=True)
     paid_at = fields.Datetime(string="Paid On", readonly=True)
     payment_method = fields.Char(readonly=True)
+    vat_basis = fields.Selection(
+        selection=[('included', "VAT Included"), ('excluded', "VAT Added")],
+        string="Item Prices", readonly=True,
+        help="As easyCheckout recorded it with the order. Empty for older orders: the setting "
+             "of the checkout applies then.",
+    )
     status = fields.Selection(
         selection=[
             ('pending_transfer', "Awaiting Bank Transfer"),
@@ -150,6 +156,9 @@ class EasyCheckoutOrder(models.Model):
     def _easycheckout_book(self, data):
         """ Book the invoice and the payment of the order; keep the error on failure. """
         self.ensure_one()
+        inclusive = data.get('vat_inclusive', data.get('vatInclusive'))
+        if isinstance(inclusive, bool):
+            self.vat_basis = 'included' if inclusive else 'excluded'
         try:
             with self.env.cr.savepoint():
                 self._easycheckout_book_invoice(data)
@@ -178,11 +187,15 @@ class EasyCheckoutOrder(models.Model):
         self.write({'partner_id': partner.id, 'invoice_id': invoice.id})
 
     def _easycheckout_invoice_lines(self, data):
-        """ Build the invoice lines; prices are the gross prices the customer paid. """
+        """ Build the invoice lines with the item prices of the order.
+
+        They are gross prices, or net prices if the checkout adds the VAT on top.
+        """
         self.ensure_one()
         company = self.company_id
         currency = self.currency_id
         order_rate = self._easycheckout_order_vat_rate(data)
+        inclusive = self._easycheckout_vat_inclusive()
         commands = []
         items_total = 0.0
         for item in data.get('items') or []:
@@ -193,14 +206,16 @@ class EasyCheckoutOrder(models.Model):
             )[:1]
             rate = line.vat_rate if line else order_rate
             product = line.product_id or company.easycheckout_sale_product_id
+            tax = self._easycheckout_tax(rate, inclusive=inclusive)
             commands.append(Command.create({
                 'product_id': product.id,
                 'name': item.get('name') or product.display_name,
                 'quantity': quantity,
                 'price_unit': price,
-                'tax_ids': [Command.set(self._easycheckout_tax(rate).ids)],
+                'tax_ids': [Command.set(tax.ids)],
             }))
-            items_total += quantity * price
+            items_total += tax.compute_all(price, currency, quantity)['total_included'] \
+                if tax else quantity * price
         # Vouchers, delivery fees and rounding: the invoice must equal what was paid.
         difference = float_round(self.amount_total - items_total, precision_rounding=currency.rounding)
         if not commands or not float_is_zero(difference, precision_rounding=currency.rounding):
@@ -209,10 +224,22 @@ class EasyCheckoutOrder(models.Model):
                 'name': self.env._("Discount / adjustment") if commands
                 else self.env._("easyCheckout order %s", self.name),
                 'quantity': 1,
+                # A gross amount, also for net prices: VAT included.
                 'price_unit': difference,
                 'tax_ids': [Command.set(self._easycheckout_tax(order_rate).ids)],
             }))
         return commands
+
+    def _easycheckout_vat_inclusive(self):
+        """ Return whether the item prices of the order include VAT.
+
+        The order says so since easyCheckout records it; for older orders the checkout decides,
+        and without a checkout (e.g. a payment link) the prices include VAT, as on easyCheckout.
+        """
+        self.ensure_one()
+        if self.vat_basis:
+            return self.vat_basis == 'included'
+        return not self.checkout_id or self.checkout_id.vat_inclusive
 
     def _easycheckout_order_vat_rate(self, data):
         """ Return the VAT rate of an order: the one of its checkout, else derived from its VAT. """
@@ -227,8 +254,8 @@ class EasyCheckoutOrder(models.Model):
         rate = vat / (total - vat) * 100
         return min(KNOWN_VAT_RATES, key=lambda known: abs(known - rate))
 
-    def _easycheckout_tax(self, rate):
-        """ Return the sale tax with this rate, price included; create it if it is missing. """
+    def _easycheckout_tax(self, rate, inclusive=True):
+        """ Return the sale tax with this rate, price included or not; create it if missing. """
         self.ensure_one()
         if not rate:
             return self.env['account.tax']
@@ -239,17 +266,45 @@ class EasyCheckoutOrder(models.Model):
             ('amount_type', '=', 'percent'),
             ('amount', '=', rate),
         ])
-        tax = taxes.filtered('price_include')[:1]
+        tax = taxes.filtered(lambda t: t.price_include == inclusive)[:1]
+        own_name = self.env._("%s%% incl. (easyCheckout)", rate) if inclusive \
+            else self.env._("%s%% excl. (easyCheckout)", rate)
         if not tax:
+            group = self._easycheckout_tax_group(rate)
             tax = self.env['account.tax'].with_company(company).create({
-                'name': self.env._("%s%% incl. (easyCheckout)", rate),
+                'name': own_name,
                 'amount': rate,
                 'amount_type': 'percent',
                 'type_tax_use': 'sale',
-                'price_include_override': 'tax_included',
+                'price_include_override': 'tax_included' if inclusive else 'tax_excluded',
                 'company_id': company.id,
+                'country_id': group.country_id.id,
+                'tax_group_id': group.id,
             })
+        elif tax.name == own_name and tax.tax_group_id.name != self._easycheckout_tax_group_name(rate):
+            # Created by an earlier version without a group: Odoo gave it the first group of the
+            # company (e.g. "Tax 15%"), which then showed in the invoice totals. Only our own tax.
+            tax.tax_group_id = self._easycheckout_tax_group(rate)
         return tax
+
+    def _easycheckout_tax_group_name(self, rate):
+        return self.env._("VAT %s%%", f"{rate:g}")
+
+    def _easycheckout_tax_group(self, rate):
+        """ Return the tax group named after the rate, so invoice totals show it; create it. """
+        self.ensure_one()
+        company = self.company_id
+        country = company.account_fiscal_country_id or company.country_id
+        name = self._easycheckout_tax_group_name(rate)
+        Group = self.env['account.tax.group'].with_company(company)
+        group = Group.search([
+            ('company_id', '=', company.id),
+            ('country_id', '=', country.id),
+            ('name', '=', name),
+        ], limit=1)
+        return group or Group.create({
+            'name': name, 'company_id': company.id, 'country_id': country.id,
+        })
 
     def _easycheckout_find_partner(self, customer):
         self.ensure_one()
@@ -316,8 +371,11 @@ class EasyCheckoutOrder(models.Model):
                 'product_id': invoice_line.product_id.id,
                 'name': self.env._("Refund of order %s", self.name),
                 'quantity': 1,
+                # The refunded amount is gross: VAT included, whatever the invoice used.
                 'price_unit': delta,
-                'tax_ids': [Command.set(invoice_line.tax_ids.ids)],
+                'tax_ids': [Command.set(
+                    self._easycheckout_tax(invoice_line.tax_ids[:1].amount).ids
+                )],
             })],
         })
         credit_note.action_post()
