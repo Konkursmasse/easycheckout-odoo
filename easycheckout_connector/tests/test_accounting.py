@@ -71,6 +71,33 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(line.tax_ids.amount, 2.6)
         self.assertEqual(order.invoice_id.amount_total, 40.0)
 
+    def test_net_prices_get_the_vat_on_top(self):
+        # A checkout with prices without VAT: the items carry net prices, the VAT comes on top.
+        self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
+            'name': 'B2B', 'easycheckout_id': 78, 'slug': 'b2b-0001', 'vat_inclusive': False,
+            'line_ids': [(0, 0, {'name': 'Beratung', 'price': 100.0, 'vat_rate': 8.1,
+                                 'easycheckout_id': 32})],
+        })
+        items = [{'productId': 32, 'name': 'Beratung', 'price': 100.0, 'quantity': 2,
+                  'total': 200.0}]
+        order = self.import_order(self.order_data(
+            total=216.20, vat_amount=16.20, subtotal=200.0, items=items, checkout_id=78
+        ))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        invoice = order.invoice_id
+        self.assertEqual(len(invoice.invoice_line_ids), 1, "No adjustment line for the VAT")
+        self.assertFalse(invoice.invoice_line_ids.tax_ids.price_include)
+        self.assertEqual(invoice.amount_untaxed, 200.0)
+        self.assertEqual(invoice.amount_tax, 16.20)
+        self.assertEqual(invoice.amount_total, 216.20)
+
+        # The refunded amount is what the customer paid back, VAT included.
+        order._easycheckout_apply_refund(216.20)
+        self.assertEqual(order.credit_note_ids.amount_total, 216.20)
+        self.assertEqual(order.credit_note_ids.amount_tax, 16.20)
+        self.assertAlmostEqual(self.clearing_balance(), 0.0)
+
     # === REFUNDS === #
 
     def test_partial_then_full_refund_books_credit_notes(self):

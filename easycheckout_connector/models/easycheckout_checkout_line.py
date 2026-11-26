@@ -48,7 +48,8 @@ class EasyCheckoutCheckoutLine(models.Model):
         domain="[('checkout_id', '=', checkout_id)]",
     )
     price = fields.Monetary(
-        string="Price", required=True, help="The price the customer pays, VAT included."
+        string="Price", required=True,
+        help="VAT included or not as the checkout says (Prices Include VAT).",
     )
     vat_rate = fields.Float(string="VAT %", digits=(5, 2))
     product_type = fields.Selection(selection=const.PRODUCT_TYPES, required=True, default='digital')
@@ -96,17 +97,24 @@ class EasyCheckoutCheckoutLine(models.Model):
     @api.onchange('product_id')
     def _onchange_product_id(self):
         if self.product_id:
-            self.update(self._values_from_product(self.product_id, self.checkout_id.company_id))
+            self.update(self._values_from_product(
+                self.product_id, self.checkout_id.company_id,
+                vat_inclusive=self.checkout_id.vat_inclusive is not False,
+            ))
 
     @api.model
-    def _values_from_product(self, product, company):
-        """ Return name, gross price, VAT rate, type and image of a checkout product. """
+    def _values_from_product(self, product, company, vat_inclusive=True):
+        """ Return name, price, VAT rate, type and image of a checkout product.
+
+        :param bool vat_inclusive: Whether the checkout prices include VAT (else net prices).
+        """
         taxes = product.taxes_id.filtered(
             lambda t: t.company_id == company and t.amount_type == 'percent'
         )[:1]
         price = product.lst_price
-        if taxes and not taxes.price_include:
-            price = price * (1 + taxes.amount / 100)
+        if taxes and taxes.price_include != vat_inclusive:
+            price = price * (1 + taxes.amount / 100) if vat_inclusive \
+                else price / (1 + taxes.amount / 100)
         values = {
             'name': product.display_name,
             'price': float_round(price, precision_digits=2),
@@ -128,7 +136,9 @@ class EasyCheckoutCheckoutLine(models.Model):
                 checkout = self.env['easycheckout.checkout'].browse(vals.get('checkout_id'))
                 company = checkout.company_id or self.env.company
                 vals.update({
-                    key: value for key, value in self._values_from_product(product, company).items()
+                    key: value for key, value in self._values_from_product(
+                        product, company, vat_inclusive=not checkout or checkout.vat_inclusive,
+                    ).items()
                     if key not in vals or key == 'name'
                 })
         lines = super().create(vals_list)

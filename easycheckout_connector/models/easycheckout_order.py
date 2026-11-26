@@ -178,11 +178,15 @@ class EasyCheckoutOrder(models.Model):
         self.write({'partner_id': partner.id, 'invoice_id': invoice.id})
 
     def _easycheckout_invoice_lines(self, data):
-        """ Build the invoice lines; prices are the gross prices the customer paid. """
+        """ Build the invoice lines with the item prices of the order.
+
+        They are gross prices, or net prices if the checkout adds the VAT on top.
+        """
         self.ensure_one()
         company = self.company_id
         currency = self.currency_id
         order_rate = self._easycheckout_order_vat_rate(data)
+        inclusive = self.checkout_id.vat_inclusive is not False
         commands = []
         items_total = 0.0
         for item in data.get('items') or []:
@@ -193,14 +197,16 @@ class EasyCheckoutOrder(models.Model):
             )[:1]
             rate = line.vat_rate if line else order_rate
             product = line.product_id or company.easycheckout_sale_product_id
+            tax = self._easycheckout_tax(rate, inclusive=inclusive)
             commands.append(Command.create({
                 'product_id': product.id,
                 'name': item.get('name') or product.display_name,
                 'quantity': quantity,
                 'price_unit': price,
-                'tax_ids': [Command.set(self._easycheckout_tax(rate).ids)],
+                'tax_ids': [Command.set(tax.ids)],
             }))
-            items_total += quantity * price
+            items_total += tax.compute_all(price, currency, quantity)['total_included'] \
+                if tax else quantity * price
         # Vouchers, delivery fees and rounding: the invoice must equal what was paid.
         difference = float_round(self.amount_total - items_total, precision_rounding=currency.rounding)
         if not commands or not float_is_zero(difference, precision_rounding=currency.rounding):
@@ -209,6 +215,7 @@ class EasyCheckoutOrder(models.Model):
                 'name': self.env._("Discount / adjustment") if commands
                 else self.env._("easyCheckout order %s", self.name),
                 'quantity': 1,
+                # A gross amount, also for net prices: VAT included.
                 'price_unit': difference,
                 'tax_ids': [Command.set(self._easycheckout_tax(order_rate).ids)],
             }))
@@ -227,8 +234,8 @@ class EasyCheckoutOrder(models.Model):
         rate = vat / (total - vat) * 100
         return min(KNOWN_VAT_RATES, key=lambda known: abs(known - rate))
 
-    def _easycheckout_tax(self, rate):
-        """ Return the sale tax with this rate, price included; create it if it is missing. """
+    def _easycheckout_tax(self, rate, inclusive=True):
+        """ Return the sale tax with this rate, price included or not; create it if missing. """
         self.ensure_one()
         if not rate:
             return self.env['account.tax']
@@ -239,14 +246,15 @@ class EasyCheckoutOrder(models.Model):
             ('amount_type', '=', 'percent'),
             ('amount', '=', rate),
         ])
-        tax = taxes.filtered('price_include')[:1]
+        tax = taxes.filtered(lambda t: t.price_include == inclusive)[:1]
         if not tax:
             tax = self.env['account.tax'].with_company(company).create({
-                'name': self.env._("%s%% incl. (easyCheckout)", rate),
+                'name': self.env._("%s%% incl. (easyCheckout)", rate) if inclusive
+                else self.env._("%s%% excl. (easyCheckout)", rate),
                 'amount': rate,
                 'amount_type': 'percent',
                 'type_tax_use': 'sale',
-                'price_include_override': 'tax_included',
+                'price_include_override': 'tax_included' if inclusive else 'tax_excluded',
                 'company_id': company.id,
             })
         return tax
@@ -316,8 +324,11 @@ class EasyCheckoutOrder(models.Model):
                 'product_id': invoice_line.product_id.id,
                 'name': self.env._("Refund of order %s", self.name),
                 'quantity': 1,
+                # The refunded amount is gross: VAT included, whatever the invoice used.
                 'price_unit': delta,
-                'tax_ids': [Command.set(invoice_line.tax_ids.ids)],
+                'tax_ids': [Command.set(
+                    self._easycheckout_tax(invoice_line.tax_ids[:1].amount).ids
+                )],
             })],
         })
         credit_note.action_post()

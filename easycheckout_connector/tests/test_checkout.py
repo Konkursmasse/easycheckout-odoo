@@ -171,6 +171,35 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         self.assertEqual(line.vat_rate, 8.1)
         self.assertEqual(line.product_type, 'digital')
 
+    def test_prices_without_vat(self):
+        with self.fake_api(self.routes()) as calls:
+            checkout = self.env['easycheckout.checkout'].create({
+                'name': 'B2B', 'vat_inclusive': False,
+                'line_ids': [(0, 0, {'name': 'Beratung', 'price': 100.0, 'vat_rate': 8.1})],
+            })
+        settings = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]
+        self.assertEqual((settings['vatEnabled'], settings['vatInclusive']), (True, False))
+
+        with self.fake_api(self.routes()) as calls:
+            checkout.vat_inclusive = True
+        self.assertTrue(self.find(calls, 'PUT', '/api/checkouts/900')[-1][2]['vatInclusive'])
+
+        # An Odoo product with VAT included gives its net price to a checkout without VAT.
+        tax = self.env['account.tax'].create({
+            'name': '8.1% incl.', 'amount': 8.1, 'type_tax_use': 'sale',
+            'price_include_override': 'tax_included', 'company_id': self.company.id,
+        })
+        product = self.env['product.product'].create({
+            'name': 'Workshop', 'type': 'service', 'list_price': 108.1,
+            'taxes_id': [(6, 0, tax.ids)],
+        })
+        with self.fake_api(self.routes()):
+            checkout.vat_inclusive = False
+            line = self.env['easycheckout.checkout.line'].create({
+                'checkout_id': checkout.id, 'product_id': product.id,
+            })
+        self.assertEqual(line.price, 100.0)
+
     def test_category_is_created_before_its_product(self):
         with self.fake_api(self.routes()) as calls:
             checkout = self.env['easycheckout.checkout'].create({'name': 'Shop'})
@@ -233,6 +262,7 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
             'id': 900, 'slug': 'shop-ab12', 'name': 'Shop', 'description': 'Alles',
             'isActive': True, 'currency': 'CHF', 'paymentMethods': '["twint","klarna"]',
             'bankTransferEnabled': True, 'productType': 'physical', 'deliveryEnabled': True,
+            'vatInclusive': False,
             'categorySelection': 'single',
             'design': '{"primaryColor":"#123456","borderRadius":"12","headerStyle":"big"}',
             'categories': [{'id': 920, 'name': 'Shirts', 'singleProduct': False,
@@ -269,6 +299,7 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         self.assertEqual((checkout.pay_card, checkout.pay_twint, checkout.pay_klarna),
                          (False, True, True))
         self.assertTrue(checkout.bank_transfer_enabled)
+        self.assertFalse(checkout.vat_inclusive)
         self.assertEqual(checkout.category_selection, 'single')
         self.assertEqual((checkout.design_primary_color, checkout.design_border_radius),
                          ('#123456', 12))
