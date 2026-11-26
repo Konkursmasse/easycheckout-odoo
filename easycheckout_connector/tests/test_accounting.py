@@ -71,6 +71,35 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(line.tax_ids.amount, 2.6)
         self.assertEqual(order.invoice_id.amount_total, 40.0)
 
+    def test_own_taxes_get_a_group_named_after_the_rate(self):
+        # Without a group Odoo took the first one of the company, and the invoice totals showed
+        # e.g. "Tax 15%" for 8.1% VAT.
+        Group = self.env['account.tax.group']
+        Group.create({'name': 'Tax 15%', 'company_id': self.company.id, 'sequence': 0})
+        order = self.import_order(self.order_data())
+        tax = order.invoice_id.invoice_line_ids.tax_ids
+        self.assertEqual(tax.tax_group_id.name, 'VAT 8.1%')
+        self.assertEqual(tax.tax_group_id.company_id, self.company)
+
+        # The excluded tax of the same rate shares the group.
+        excluded = order._easycheckout_tax(8.1, inclusive=False)
+        self.assertNotEqual(excluded, tax)
+        self.assertEqual(excluded.tax_group_id, tax.tax_group_id)
+
+        # A tax of ours from before, with the wrong group, is corrected when used.
+        tax.tax_group_id = Group.search([('name', '=', 'Tax 15%')], limit=1)
+        self.assertEqual(order._easycheckout_tax(8.1), tax)
+        self.assertEqual(tax.tax_group_id.name, 'VAT 8.1%')
+
+        # Another tax of the same rate keeps its group: it is not ours.
+        foreign = self.env['account.tax'].create({
+            'name': 'TVA 2.6%', 'amount': 2.6, 'type_tax_use': 'sale',
+            'price_include_override': 'tax_included', 'company_id': self.company.id,
+        })
+        foreign_group = foreign.tax_group_id
+        self.assertEqual(order._easycheckout_tax(2.6), foreign)
+        self.assertEqual(foreign.tax_group_id, foreign_group)
+
     def test_net_prices_get_the_vat_on_top(self):
         # A checkout with prices without VAT: the items carry net prices, the VAT comes on top.
         self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
