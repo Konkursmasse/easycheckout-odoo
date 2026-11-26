@@ -1,7 +1,7 @@
 import base64
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tools.mimetypes import guess_mimetype
 
 
@@ -48,8 +48,11 @@ class EasyCheckoutAccountSettings(models.TransientModel):
     _name = 'easycheckout.account.settings'
     _description = "easyCheckout Account Settings"
 
+    # Always the current company: _easycheckout_request works as superuser, so a company
+    # chosen by the client would reach the easyCheckout account of another company.
     company_id = fields.Many2one(
-        comodel_name='res.company', required=True, default=lambda self: self.env.company
+        comodel_name='res.company', required=True, readonly=True,
+        default=lambda self: self.env.company,
     )
     account_email = fields.Char(string="Account", readonly=True)
 
@@ -82,10 +85,19 @@ class EasyCheckoutAccountSettings(models.TransientModel):
     # What easyCheckout returned, to send only what changed.
     loaded = fields.Json(readonly=True)
 
+    @api.constrains('company_id')
+    def _check_company_id(self):
+        for settings in self:
+            if settings.company_id != self.env.company:
+                raise ValidationError(self.env._("Open the settings in the company they belong to."))
+
     @api.model
     def default_get(self, fields_list):
         values = super().default_get(fields_list)
-        company = self.env['res.company'].browse(values.get('company_id')) or self.env.company
+        company = self.env.company
+        if values.get('company_id') and values['company_id'] != company.id:
+            raise UserError(self.env._("Open the settings in the company they belong to."))
+        values['company_id'] = company.id
         settings = company._easycheckout_request('GET', '/api/integration/settings')['settings']
         templates = {
             template['type']: template
@@ -140,6 +152,8 @@ class EasyCheckoutAccountSettings(models.TransientModel):
         if not self.env.user.has_group('account.group_account_manager'):
             raise UserError(self.env._("Only accounting managers can change these settings."))
         company = self.company_id
+        if company != self.env.company:
+            raise UserError(self.env._("Open the settings in the company they belong to."))
         payload = self._settings_payload()
         if payload:
             company._easycheckout_request('PUT', '/api/integration/settings', json=payload)

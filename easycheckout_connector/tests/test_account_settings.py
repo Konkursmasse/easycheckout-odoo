@@ -114,7 +114,7 @@ class TestEasyCheckoutAccountSettings(EasyCheckoutConnectorCommon):
 
     def test_logo_upload_and_remove(self):
         settings = self.open_settings()
-        settings.logo = base64.b64encode(PNG)
+        settings.logo = base64.b64encode(PNG).decode()
         with self.fake_api(self.routes()) as calls:
             settings.action_save()
         self.assertEqual([call[:2] for call in calls], [('POST', '/api/merchant/logo')])
@@ -124,6 +124,12 @@ class TestEasyCheckoutAccountSettings(EasyCheckoutConnectorCommon):
         with self.fake_api(self.routes()) as calls:
             settings.action_save()
         self.assertEqual([call[:2] for call in calls], [('DELETE', '/api/merchant/logo')])
+
+    def test_other_company_refused(self):
+        other = self.env['res.company'].create({'name': 'Andere AG'})
+        with self.fake_api(self.routes()) as calls, self.assertRaises(UserError):
+            self.env['easycheckout.account.settings'].create({'company_id': other.id})
+        self.assertFalse([call for call in calls if call[0] != 'GET'])
 
     def test_only_managers_save(self):
         settings = self.open_settings()
