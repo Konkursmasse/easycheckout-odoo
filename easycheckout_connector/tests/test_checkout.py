@@ -59,6 +59,23 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         product = self.find(calls, 'POST', '/api/checkouts/900/products')[0][2]
         self.assertEqual((product['name'], product['price']), ('Kurs', 99.0))
 
+    def test_new_checkout_gets_the_default_design(self):
+        # A checkout created through the API has no design; without colors the checkout page
+        # showed a chosen option white on white.
+        with self.fake_api(self.routes()) as calls:
+            checkout = self.env['easycheckout.checkout'].create({'name': 'Shop'})
+        design = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]['design']
+        self.assertEqual(design, {
+            'primaryColor': '#4F46E5', 'textColor': '#111827', 'backgroundColor': '#FFFFFF',
+            'buttonColor': '#4F46E5', 'buttonTextColor': '#FFFFFF', 'borderRadius': 12,
+        })
+
+        # Emptying a color in Odoo sends the default, not a design without that color.
+        with self.fake_api(self.routes()) as calls:
+            checkout.design_primary_color = False
+        design = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]['design']
+        self.assertEqual(design['primaryColor'], '#4F46E5')
+
     def test_vat_follows_products_added_later(self):
         with self.fake_api(self.routes()):
             checkout = self.env['easycheckout.checkout'].create({'name': 'Shop'})
@@ -270,6 +287,9 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         with self.fake_api(self.routes()) as calls:
             checkout.name = 'Shop 2'
         design = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]['design']
+        # Colors easyCheckout did not send get its defaults instead of none at all.
         self.assertEqual(design, {
             'headerStyle': 'big', 'primaryColor': '#123456', 'borderRadius': 12,
+            'textColor': '#111827', 'backgroundColor': '#FFFFFF', 'buttonColor': '#4F46E5',
+            'buttonTextColor': '#FFFFFF',
         })
