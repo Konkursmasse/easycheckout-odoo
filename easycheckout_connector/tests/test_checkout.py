@@ -356,3 +356,27 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
             'textColor': '#111827', 'backgroundColor': '#FFFFFF', 'buttonColor': '#4F46E5',
             'buttonTextColor': '#FFFFFF',
         })
+
+    def test_license_keys_generated_and_own_are_both_added(self):
+        with self.fake_api(self.routes()):
+            checkout = self.env['easycheckout.checkout'].create({
+                'name': 'Software', 'line_ids': [(0, 0, {'name': 'Lizenz', 'price': 49.0})],
+            })
+        wizard = self.env['easycheckout.license.wizard'].create({
+            'line_id': checkout.line_ids.id, 'count': 3, 'codes': 'KEY-0001',
+        })
+        routes = self.routes({
+            ('POST', '/api/products/910/lizenzen'): {'success': True},
+            ('GET', '/api/products/910/lizenzen'): {'frei': 4, 'vergeben': 0},
+        })
+        with self.fake_api(routes) as calls:
+            wizard.action_add()
+
+        # A number typed before pasting own keys is not dropped.
+        self.assertEqual([c[2] for c in self.find(calls, 'POST', '/api/products/910/lizenzen')],
+                         [{'codes': 'KEY-0001'}, {'anzahl': 3}])
+        self.assertEqual(checkout.line_ids.license_available, 4)
+
+        empty = self.env['easycheckout.license.wizard'].create({'line_id': checkout.line_ids.id})
+        with self.fake_api(routes), self.assertRaises(UserError):
+            empty.action_add()
