@@ -1,11 +1,14 @@
 import time
 from unittest.mock import patch
 
+import odoo
+
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.payment import utils as payment_utils
+from odoo.addons.payment.controllers.post_processing import PaymentPostProcessing
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_easycheckout.controllers.main import EasyCheckoutController
 from odoo.addons.payment_easycheckout.tests.common import EasyCheckoutCommon
@@ -154,7 +157,11 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
         url = self._build_url(EasyCheckoutController._return_url)
         order = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
-        with patch(SEND_API_REQUEST, return_value=order) as api, patch(SLEEP), \n                patch(OWN_TX, return_value=True):
+        with (
+            patch(SEND_API_REQUEST, return_value=order) as api,
+            patch(SLEEP),
+            patch(OWN_TX, return_value=True),
+        ):
             self._make_http_get_request(url, params={'ref': tx.reference})
 
         self.assertEqual(tx.state, 'pending')
@@ -166,10 +173,31 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         url = self._build_url(EasyCheckoutController._return_url)
         pending = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
         paid = {'data': {'payment_status': 'paid', 'total': self.amount, 'currency': 'CHF'}}
-        with patch(SEND_API_REQUEST, side_effect=[pending, pending, paid]) as api, patch(SLEEP), \n                patch(OWN_TX, return_value=True):
+        with (
+            patch(SEND_API_REQUEST, side_effect=[pending, pending, paid]) as api,
+            patch(SLEEP),
+            patch(OWN_TX, return_value=True),
+        ):
             self._make_http_get_request(url, params={'ref': tx.reference})
 
         self.assertEqual(api.call_count, 3)
+        self.assertEqual(tx.state, 'done')
+
+    @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
+    def test_return_waits_in_the_session_that_started_the_payment(self):
+        # A real session cookie, as set by Odoo when the customer clicks "Pay": the return route
+        # (save_session=False) must still read it, otherwise the customer would never wait.
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        url = self._build_url(EasyCheckoutController._return_url)
+        self.authenticate(None, None)
+        self.session[PaymentPostProcessing.MONITORED_TX_ID_KEY] = tx.id
+        odoo.http.root.session_store.save(self.session)
+        pending = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
+        paid = {'data': {'payment_status': 'paid', 'total': self.amount, 'currency': 'CHF'}}
+        with patch(SEND_API_REQUEST, side_effect=[pending, paid]) as api, patch(SLEEP):
+            self._make_http_get_request(url, params={'ref': tx.reference})
+
+        self.assertEqual(api.call_count, 2)
         self.assertEqual(tx.state, 'done')
 
     @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
@@ -192,7 +220,11 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         order = {'data': {
             'payment_status': 'pending_transfer', 'total': self.amount, 'currency': 'CHF',
         }}
-        with patch(SEND_API_REQUEST, return_value=order) as api, patch(SLEEP) as sleep, \n                patch(OWN_TX, return_value=True):
+        with (
+            patch(SEND_API_REQUEST, return_value=order) as api,
+            patch(SLEEP) as sleep,
+            patch(OWN_TX, return_value=True),
+        ):
             self._make_http_get_request(url, params={'ref': tx.reference})
 
         self.assertEqual(api.call_count, 1)
