@@ -300,6 +300,13 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(order.state, 'waiting')
         self.assertEqual(order.status, 'pending_transfer')
         self.assertFalse(order.invoice_id)
+        # Not paid yet: no payment date, only the day it was placed.
+        self.assertFalse(order.paid_at)
+        self.assertEqual(str(order.ordered_at), '2026-10-27 16:27:44')
+        # The customer shows before a contact exists for the invoice.
+        self.assertFalse(order.partner_id)
+        self.assertEqual((order.customer_name, order.customer_email),
+                         ('Anna Kunde', 'kunde@example.ch'))
 
         paid = {**waiting, 'payment_status': 'paid', 'paid_at': '2026-10-28T10:00:00.000Z'}
         routes = {
@@ -312,6 +319,19 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(order.state, 'booked', order.error_message)
         self.assertEqual(order.status, 'paid')
         self.assertIn(order.invoice_id.payment_state, ('paid', 'in_payment'))
+        self.assertEqual(str(order.paid_at), '2026-10-28 10:00:00')
+        self.assertEqual(str(order.ordered_at), '2026-10-27 16:27:44')
+
+    def test_cron_imports_waiting_order_placed_after_import_date(self):
+        self.company.easycheckout_import_from = '2026-10-27'
+        waiting = self.order_data(payment_status='pending_qr', payment_method='qr', paid_at=None)
+        routes = {('GET', '/api/v1/orders'): {'data': [waiting]}}
+        with self.fake_api(routes):
+            self.env['easycheckout.order']._cron_easycheckout_sync_orders()
+
+        order = self.env['easycheckout.order'].search([('company_id', '=', self.company.id)])
+        self.assertEqual(order.state, 'waiting')
+        self.assertFalse(order.paid_at)
 
     def test_refund_from_odoo(self):
         order = self.import_order(self.order_data())

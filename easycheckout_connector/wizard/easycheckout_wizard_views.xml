@@ -6,11 +6,11 @@
         <field name="model">easycheckout.license.wizard</field>
         <field name="arch" type="xml">
             <form string="Add License Keys">
-                <p>Each buyer of the product gets one key by email. Generate keys or paste your
-                    own.</p>
+                <p>Each buyer of the product gets one key by email. Generate keys, paste your
+                    own, or both.</p>
                 <group>
                     <field name="line_id" invisible="1"/>
-                    <field name="count" invisible="codes"/>
+                    <field name="count"/>
                     <field name="codes" placeholder="One key per line"/>
                 </group>
                 <footer>

@@ -7,11 +7,13 @@
         <field name="arch" type="xml">
             <list decoration-danger="state == 'error'" decoration-muted="state == 'waiting'"
                   create="False">
-                <field name="paid_at"/>
+                <field name="ordered_at"/>
                 <field name="name"/>
                 <field name="checkout_id"/>
-                <field name="partner_id"/>
+                <field name="customer_name"/>
+                <field name="partner_id" optional="hide"/>
                 <field name="payment_method"/>
+                <field name="paid_at" optional="show"/>
                 <field name="amount_total" sum="Total"/>
                 <field name="amount_refunded" optional="show" sum="Refunded"/>
                 <field name="status" widget="badge" decoration-success="status == 'paid'"
@@ -50,9 +52,12 @@
                     </div>
                     <group>
                         <group>
-                            <field name="partner_id"/>
+                            <field name="customer_name"/>
+                            <field name="customer_email" widget="email"/>
+                            <field name="partner_id" invisible="not partner_id"/>
                             <field name="checkout_id"/>
-                            <field name="paid_at"/>
+                            <field name="ordered_at"/>
+                            <field name="paid_at" invisible="not paid_at"/>
                             <field name="payment_method"/>
                             <field name="vat_basis" invisible="not vat_basis"/>
                         </group>
@@ -79,6 +84,8 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_email"/>
                 <field name="partner_id"/>
                 <field name="checkout_id"/>
                 <filter name="waiting" string="Waiting for Payment" domain="[('state', '=', 'waiting')]"/>
@@ -87,7 +94,7 @@
                 <filter name="not_paid_out" string="Not Paid Out" domain="[('payout_id', '=', False)]"/>
                 <group>
                     <filter name="group_checkout" string="Checkout" context="{'group_by': 'checkout_id'}"/>
-                    <filter name="group_month" string="Month" context="{'group_by': 'paid_at:month'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'ordered_at:month'}"/>
                 </group>
             </search>
         </field>
