@@ -1,6 +1,6 @@
 {
     'name': 'easyCheckout – Checkouts & Accounting',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.2.0',
     'category': 'Accounting/Accounting',
     'sequence': 351,
     'summary': "Sell with easyCheckout checkout pages and book every sale, fee and payout in Odoo.",
@@ -15,6 +15,7 @@
 
         'wizard/easycheckout_connect_views.xml',
         'wizard/easycheckout_wizard_views.xml',
+        'wizard/easycheckout_account_settings_views.xml',
         'views/easycheckout_checkout_views.xml',
         'views/easycheckout_order_views.xml',
         'views/easycheckout_payout_views.xml',
