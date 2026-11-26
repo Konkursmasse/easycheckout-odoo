@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="easycheckout_order_view_list" model="ir.ui.view">
+        <field name="name">easycheckout.order.list</field>
+        <field name="model">easycheckout.order</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'error'" decoration-muted="state == 'waiting'"
+                  create="False">
+                <field name="ordered_at"/>
+                <field name="name"/>
+                <field name="checkout_id"/>
+                <field name="customer_name"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="payment_method"/>
+                <field name="paid_at" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="amount_refunded" optional="show" sum="Refunded"/>
+                <field name="status" widget="badge" decoration-success="status == 'paid'"
+                       decoration-warning="status != 'paid'"/>
+                <field name="invoice_id"/>
+                <field name="payout_id" optional="show"/>
+                <field name="state" widget="badge" decoration-danger="state == 'error'"
+                       decoration-info="state == 'booked'" decoration-warning="state == 'waiting'"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="easycheckout_order_view_form" model="ir.ui.view">
+        <field name="name">easycheckout.order.form</field>
+        <field name="model">easycheckout.order</field>
+        <field name="arch" type="xml">
+            <form create="False" edit="False">
+                <header>
+                    <button name="action_retry" type="object" string="Book Again"
+                            class="btn-primary" invisible="state != 'error'"
+                            groups="account.group_account_manager"/>
+                    <button name="action_mark_paid" type="object" string="Mark as Paid"
+                            class="btn-primary" invisible="state != 'waiting'"
+                            groups="account.group_account_manager"
+                            confirm="The customer's payment has arrived on your bank account?"/>
+                    <button name="action_refund" type="object" string="Refund"
+                            invisible="state != 'booked' or status == 'refunded'"
+                            groups="account.group_account_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <field name="error_message"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="customer_name"/>
+                            <field name="customer_email" widget="email"/>
+                            <field name="partner_id" invisible="not partner_id"/>
+                            <field name="checkout_id"/>
+                            <field name="ordered_at"/>
+                            <field name="paid_at" invisible="not paid_at"/>
+                            <field name="payment_method"/>
+                            <field name="vat_basis" invisible="not vat_basis"/>
+                        </group>
+                        <group>
+                            <field name="amount_total"/>
+                            <field name="amount_refunded"/>
+                            <field name="status"/>
+                            <field name="currency_id" invisible="True"/>
+                        </group>
+                        <group string="Accounting">
+                            <field name="invoice_id"/>
+                            <field name="credit_note_ids" widget="many2many_tags"/>
+                            <field name="payout_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="easycheckout_order_view_search" model="ir.ui.view">
+        <field name="name">easycheckout.order.search</field>
+        <field name="model">easycheckout.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_email"/>
+                <field name="partner_id"/>
+                <field name="checkout_id"/>
+                <filter name="waiting" string="Waiting for Payment" domain="[('state', '=', 'waiting')]"/>
+                <filter name="not_booked" string="Not Booked" domain="[('state', '=', 'error')]"/>
+                <filter name="refunded" string="Refunded" domain="[('status', '!=', 'paid')]"/>
+                <filter name="not_paid_out" string="Not Paid Out" domain="[('payout_id', '=', False)]"/>
+                <group>
+                    <filter name="group_checkout" string="Checkout" context="{'group_by': 'checkout_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'ordered_at:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_easycheckout_order" model="ir.actions.act_window">
+        <field name="name">Orders</field>
+        <field name="res_model">easycheckout.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No orders yet</p>
+            <p>Paid easyCheckout orders appear here with their invoice and payment.</p>
+        </field>
+    </record>
+
+</odoo>

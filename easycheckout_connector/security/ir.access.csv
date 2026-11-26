@@ -1,0 +1,28 @@
+id,name,model_id,group_id/id,operation,domain
+access_easycheckout_checkout_user,easycheckout.checkout,easycheckout.checkout,account.group_account_invoice,crud,
+access_easycheckout_checkout_line_user,easycheckout.checkout.line,easycheckout.checkout.line,account.group_account_invoice,crud,
+access_easycheckout_order_user,easycheckout.order,easycheckout.order,account.group_account_invoice,r,
+access_easycheckout_order_manager,easycheckout.order,easycheckout.order,account.group_account_manager,cru,
+access_easycheckout_payout_user,easycheckout.payout,easycheckout.payout,account.group_account_invoice,r,
+access_easycheckout_payout_manager,easycheckout.payout,easycheckout.payout,account.group_account_manager,cru,
+access_easycheckout_connect_manager,easycheckout.connect,easycheckout.connect,account.group_account_manager,cru,
+access_easycheckout_checkout_category_user,easycheckout.checkout.category,easycheckout.checkout.category,account.group_account_invoice,crud,
+access_easycheckout_checkout_option_group_user,easycheckout.checkout.option.group,easycheckout.checkout.option.group,account.group_account_invoice,crud,
+access_easycheckout_checkout_option_user,easycheckout.checkout.option,easycheckout.checkout.option,account.group_account_invoice,crud,
+access_easycheckout_checkout_variant_user,easycheckout.checkout.variant,easycheckout.checkout.variant,account.group_account_invoice,crud,
+access_easycheckout_checkout_custom_field_user,easycheckout.checkout.custom.field,easycheckout.checkout.custom.field,account.group_account_invoice,crud,
+access_easycheckout_ticket_user,easycheckout.ticket,easycheckout.ticket,account.group_account_invoice,r,
+access_easycheckout_license_wizard_user,easycheckout.license.wizard,easycheckout.license.wizard,account.group_account_invoice,cru,
+access_easycheckout_refund_wizard_manager,easycheckout.refund.wizard,easycheckout.refund.wizard,account.group_account_manager,cru,
+access_easycheckout_account_settings_manager,easycheckout.account.settings,easycheckout.account.settings,account.group_account_manager,cru,
+access_easycheckout_account_settings_mail_manager,easycheckout.account.settings.mail,easycheckout.account.settings.mail,account.group_account_manager,cru,
+easycheckout_checkout_comp_rule,easyCheckout checkout multi-company,easycheckout.checkout,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_checkout_line_comp_rule,easyCheckout checkout product multi-company,easycheckout.checkout.line,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_order_comp_rule,easyCheckout order multi-company,easycheckout.order,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_payout_comp_rule,easyCheckout payout multi-company,easycheckout.payout,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_checkout_category_comp_rule,easyCheckout checkout category multi-company,easycheckout.checkout.category,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_checkout_option_group_comp_rule,easyCheckout checkout option group multi-company,easycheckout.checkout.option.group,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_checkout_option_comp_rule,easyCheckout checkout option multi-company,easycheckout.checkout.option,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_checkout_variant_comp_rule,easyCheckout checkout variant multi-company,easycheckout.checkout.variant,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_checkout_custom_field_comp_rule,easyCheckout checkout custom field multi-company,easycheckout.checkout.custom.field,,crud,"[('company_id', 'in', company_ids)]"
+easycheckout_ticket_comp_rule,easyCheckout ticket multi-company,easycheckout.ticket,,crud,"[('company_id', 'in', company_ids)]"
