@@ -1,5 +1,5 @@
 import json
-import pprint
+import time
 
 from werkzeug.exceptions import Forbidden
 
@@ -8,6 +8,7 @@ from odoo.exceptions import ValidationError
 from odoo.http import request
 
 from odoo.addons.payment import utils as payment_utils
+from odoo.addons.payment.controllers.post_processing import PaymentPostProcessing
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_easycheckout import const
 
@@ -41,6 +42,8 @@ class EasyCheckoutController(http.Controller):
         if tx_sudo and tx_sudo.provider_reference:
             try:
                 payment_data = tx_sudo._easycheckout_fetch_payment_data()
+                if not cancel and self._easycheckout_is_own_transaction(tx_sudo):
+                    payment_data = self._easycheckout_wait_for_confirmation(tx_sudo, payment_data)
                 # Cancel only an unpaid card/TWINT session, and only with the token of the cancel
                 # URL: a bank transfer or QR payment may still be on its way.
                 if (
@@ -71,7 +74,11 @@ class EasyCheckoutController(http.Controller):
         except ValueError:
             _logger.warning("Received an easyCheckout webhook with an invalid body.")
             raise Forbidden()
-        _logger.info("notification received from easyCheckout:\n%s", pprint.pformat(event))
+        # Only the event, not its data: it holds the customer's name and e-mail address. The
+        # body is not verified yet, hence %r: no line breaks of a stranger in the log.
+        _logger.info(
+            "notification received from easyCheckout: %r %r", event.get('type'), event.get('id')
+        )
 
         status = const.EVENT_STATUS_MAPPING.get(event.get('type'))
         order = (event.get('data') or {}).get('order') or {}
@@ -94,6 +101,40 @@ class EasyCheckoutController(http.Controller):
             'currency': order.get('currency'),
         })
         return request.make_json_response({})
+
+    @staticmethod
+    def _easycheckout_is_own_transaction(tx_sudo):
+        """ Tell whether the visitor started this transaction in their own browser session.
+
+        The return route is public: without this check, anyone knowing the reference of a pending
+        payment could keep a worker waiting with every request.
+
+        :param payment.transaction tx_sudo: The transaction of the return.
+        :rtype: bool
+        """
+        return request.session.get(PaymentPostProcessing.MONITORED_TX_ID_KEY) == tx_sudo.id
+
+    @staticmethod
+    def _easycheckout_wait_for_confirmation(tx_sudo, payment_data):
+        """ Ask easyCheckout again while a card or TWINT payment is still being confirmed.
+
+        Bank transfers and QR bills stay pending for days and are not waited for. Only the visitor
+        who started the payment waits, see `_easycheckout_is_own_transaction`.
+
+        :param payment.transaction tx_sudo: The transaction of the customer returning.
+        :param dict payment_data: The payment data fetched on return.
+        :return: The latest payment data.
+        :rtype: dict
+        """
+        for _attempt in range(const.RETURN_RETRY_COUNT):
+            if payment_data.get('status') != 'pending':
+                break
+            time.sleep(const.RETURN_RETRY_DELAY)
+            try:
+                payment_data = tx_sudo._easycheckout_fetch_payment_data()
+            except ValidationError:
+                break  # Keep the last known status; the webhook will confirm it.
+        return payment_data
 
     @staticmethod
     def _easycheckout_find_transaction(order):

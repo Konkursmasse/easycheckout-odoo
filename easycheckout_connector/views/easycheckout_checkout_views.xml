@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="easycheckout_checkout_view_list" model="ir.ui.view">
+        <field name="name">easycheckout.checkout.list</field>
+        <field name="model">easycheckout.checkout</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="url" widget="url"/>
+                <field name="product_type" optional="show"/>
+                <field name="is_published" widget="boolean_toggle"/>
+                <field name="order_count" string="Orders"/>
+                <field name="amount_sold" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="easycheckout_checkout_view_form" model="ir.ui.view">
+        <field name="name">easycheckout.checkout.form</field>
+        <field name="model">easycheckout.checkout</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_checkout" type="object" string="Open Checkout"
+                            class="btn-primary" invisible="not url"/>
+                    <button name="action_reload_from_easycheckout" type="object"
+                            string="Reload from easyCheckout" invisible="not easycheckout_id"
+                            confirm="Changes made in Odoo since the last save are replaced. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_orders" type="object" class="oe_stat_button"
+                                icon="fa-shopping-cart">
+                            <field name="order_count" widget="statinfo" string="Orders"/>
+                        </button>
+                        <button name="action_view_tickets" type="object" class="oe_stat_button"
+                                icon="fa-ticket" invisible="product_type != 'tickets'">
+                            <field name="ticket_count" widget="statinfo" string="Tickets"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Offline" bg_color="text-bg-danger"
+                            invisible="is_published"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Online Course"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="url" widget="CopyClipboardChar" invisible="not url"/>
+                            <field name="is_published"/>
+                            <field name="product_type"/>
+                            <field name="currency_id" options="{'no_create': True}"/>
+                            <field name="vat_inclusive"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group invisible="not qr_url">
+                            <field name="qr_url" widget="image_url" options="{'size': [150, 150]}"
+                                   nolabel="1" colspan="2"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="products_title" placeholder="Heading above the products"/>
+                            <field name="line_ids"
+                                   context="{'default_product_type': product_type, 'default_checkout_id': id}">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="image" widget="image" options="{'size': [40, 40]}"
+                                           optional="show"/>
+                                    <field name="name"/>
+                                    <field name="category_id" optional="show"/>
+                                    <field name="product_type" optional="hide"/>
+                                    <field name="recurring_interval" optional="show"/>
+                                    <field name="vat_rate"/>
+                                    <field name="price"/>
+                                    <field name="is_active" widget="boolean_toggle"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Categories" name="categories">
+                            <field name="category_selection"/>
+                            <field name="category_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                    <field name="single_product"/>
+                                    <field name="allow_quantity"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Payment" name="payment">
+                            <group>
+                                <group string="Online">
+                                    <field name="pay_card"/>
+                                    <field name="pay_twint"/>
+                                    <field name="pay_apple_pay"/>
+                                    <field name="pay_google_pay"/>
+                                    <field name="pay_klarna"/>
+                                </group>
+                                <group string="Europe">
+                                    <field name="pay_sepa_debit"/>
+                                    <field name="pay_bancontact"/>
+                                    <field name="pay_eps"/>
+                                    <field name="pay_giropay"/>
+                                    <field name="pay_ideal"/>
+                                </group>
+                                <group string="Without Card">
+                                    <field name="bank_transfer_enabled"/>
+                                    <field name="qr_payment_enabled"/>
+                                </group>
+                                <group string="After Payment">
+                                    <field name="success_url" widget="url"/>
+                                    <field name="cancel_url" widget="url"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Pickup &amp; Delivery" name="fulfillment"
+                              invisible="product_type not in ('physical', 'food')">
+                            <group>
+                                <field name="pickup_enabled"/>
+                                <field name="delivery_enabled"/>
+                            </group>
+                        </page>
+                        <page string="Design" name="design">
+                            <group>
+                                <group>
+                                    <field name="design_logo_url" widget="url"/>
+                                    <field name="design_primary_color" widget="color"/>
+                                    <field name="design_text_color" widget="color"/>
+                                    <field name="design_background_color" widget="color"/>
+                                </group>
+                                <group>
+                                    <field name="design_button_color" widget="color"/>
+                                    <field name="design_button_text_color" widget="color"/>
+                                    <field name="design_border_radius"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Shown on the checkout page"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="easycheckout_checkout_line_view_form" model="ir.ui.view">
+        <field name="name">easycheckout.checkout.line.form</field>
+        <field name="model">easycheckout.checkout.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Photo Course"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="price"/>
+                            <field name="vat_rate"/>
+                            <field name="product_type"/>
+                            <field name="recurring_interval"/>
+                        </group>
+                        <group>
+                            <field name="is_active"/>
+                            <field name="category_id" options="{'no_create': True}"/>
+                            <field name="checkout_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Shown with the product"/>
+                        </page>
+                        <page string="Options &amp; Variants" name="options">
+                            <field name="option_group_ids">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="option_ids" widget="many2many_tags"/>
+                                </list>
+                                <form>
+                                    <group><field name="name"/></group>
+                                    <field name="option_ids">
+                                        <list editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="name"/>
+                                            <field name="price_modifier"/>
+                                            <field name="currency_id" column_invisible="True"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                            <div class="mt-3" invisible="not option_group_ids">
+                                <button name="action_generate_variants" type="object"
+                                        string="Create Variants" class="btn-secondary"
+                                        help="One variant per combination, for stock and SKU."/>
+                            </div>
+                            <field name="variant_ids" invisible="not variant_ids">
+                                <list editable="bottom" create="False">
+                                    <field name="line_id" column_invisible="True"/>
+                                    <field name="option_ids" widget="many2many_tags"/>
+                                    <field name="sku"/>
+                                    <field name="track_inventory"/>
+                                    <field name="inventory_count"
+                                           invisible="not track_inventory"/>
+                                    <field name="is_active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Info Fields" name="custom_fields">
+                            <field name="custom_field_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="field_type"/>
+                                    <field name="required"/>
+                                    <field name="choices" invisible="field_type != 'checkbox'"
+                                           placeholder="One choice per line"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Stock &amp; Limits" name="stock">
+                            <group>
+                                <group>
+                                    <field name="track_inventory"/>
+                                    <field name="inventory_count" invisible="not track_inventory"/>
+                                </group>
+                                <group>
+                                    <field name="max_per_customer"/>
+                                    <field name="max_total"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Pickup &amp; Delivery" name="fulfillment"
+                              invisible="product_type not in ('physical', 'food')">
+                            <group>
+                                <field name="pickup_price"/>
+                                <field name="delivery_price"/>
+                                <field name="delivery_fee"/>
+                            </group>
+                        </page>
+                        <page string="Digital Delivery" name="digital"
+                              invisible="product_type != 'digital'">
+                            <group>
+                                <group string="GitHub">
+                                    <field name="github_repo" placeholder="owner/repository"/>
+                                </group>
+                                <group string="License Keys">
+                                    <field name="license_available"/>
+                                    <field name="license_assigned"/>
+                                    <div colspan="2">
+                                        <button name="action_add_license_keys" type="object"
+                                                string="Add Keys" class="btn-secondary"/>
+                                        <button name="action_refresh_license_keys" type="object"
+                                                string="Refresh" class="btn-link"/>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="easycheckout_checkout_view_search" model="ir.ui.view">
+        <field name="name">easycheckout.checkout.search</field>
+        <field name="model">easycheckout.checkout</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="online" string="Online" domain="[('is_published', '=', True)]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_easycheckout_checkout" model="ir.actions.act_window">
+        <field name="name">Checkouts</field>
+        <field name="res_model">easycheckout.checkout</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first checkout</p>
+            <p>Sell digital products, courses, tickets or subscriptions with a checkout page. Every
+                sale is booked in Odoo with invoice and payment.</p>
+        </field>
+    </record>
+
+    <record id="action_easycheckout_checkout_import" model="ir.actions.server">
+        <field name="name">Load Checkouts from easyCheckout</field>
+        <field name="model_id" ref="model_easycheckout_checkout"/>
+        <field name="binding_model_id" ref="model_easycheckout_checkout"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_import_from_easycheckout()</field>
+    </record>
+
+    <record id="easycheckout_ticket_view_list" model="ir.ui.view">
+        <field name="name">easycheckout.ticket.list</field>
+        <field name="model">easycheckout.ticket</field>
+        <field name="arch" type="xml">
+            <list create="False" edit="False" delete="False"
+                  decoration-muted="not is_paid" decoration-success="admitted &gt;= seats">
+                <field name="code"/>
+                <field name="event_name"/>
+                <field name="guest_name"/>
+                <field name="email"/>
+                <field name="phone" optional="hide"/>
+                <field name="seats" sum="Seats"/>
+                <field name="admitted" sum="Admitted"/>
+                <field name="is_paid"/>
+                <field name="order_number"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="easycheckout_ticket_view_search" model="ir.ui.view">
+        <field name="name">easycheckout.ticket.search</field>
+        <field name="model">easycheckout.ticket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="guest_name"/>
+                <field name="email"/>
+                <field name="code"/>
+                <field name="order_number"/>
+                <filter name="not_admitted" string="Not Admitted" domain="[('admitted', '=', 0)]"/>
+                <filter name="unpaid" string="Unpaid" domain="[('is_paid', '=', False)]"/>
+                <group>
+                    <filter name="group_event" string="Ticket" context="{'group_by': 'event_name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_easycheckout_ticket" model="ir.actions.act_window">
+        <field name="name">Tickets</field>
+        <field name="res_model">easycheckout.ticket</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

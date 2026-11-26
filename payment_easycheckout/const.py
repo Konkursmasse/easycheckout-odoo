@@ -34,3 +34,9 @@ WEBHOOK_TOLERANCE = 300
 
 # Pending transactions older than this many days are no longer polled.
 POLL_MAX_AGE_DAYS = 3
+
+# On return, card and TWINT payments are often still being confirmed (Stripe redirects with
+# `redirect_status=pending`). The payment status page of Odoo only waits 10 seconds before showing
+# the order, so the return asks easyCheckout again a few times first.
+RETURN_RETRY_COUNT = 4
+RETURN_RETRY_DELAY = 2  # Seconds.

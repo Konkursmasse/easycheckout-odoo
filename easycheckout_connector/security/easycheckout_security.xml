@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="easycheckout_checkout_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout checkout multi-company</field>
+        <field name="model_id" ref="model_easycheckout_checkout"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_checkout_line_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout checkout product multi-company</field>
+        <field name="model_id" ref="model_easycheckout_checkout_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_order_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout order multi-company</field>
+        <field name="model_id" ref="model_easycheckout_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_payout_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout payout multi-company</field>
+        <field name="model_id" ref="model_easycheckout_payout"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_checkout_category_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout checkout category multi-company</field>
+        <field name="model_id" ref="model_easycheckout_checkout_category"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_checkout_option_group_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout checkout option group multi-company</field>
+        <field name="model_id" ref="model_easycheckout_checkout_option_group"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_checkout_option_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout checkout option multi-company</field>
+        <field name="model_id" ref="model_easycheckout_checkout_option"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_checkout_variant_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout checkout variant multi-company</field>
+        <field name="model_id" ref="model_easycheckout_checkout_variant"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_checkout_custom_field_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout checkout custom field multi-company</field>
+        <field name="model_id" ref="model_easycheckout_checkout_custom_field"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="easycheckout_ticket_comp_rule" model="ir.rule">
+        <field name="name">easyCheckout ticket multi-company</field>
+        <field name="model_id" ref="model_easycheckout_ticket"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>
