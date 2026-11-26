@@ -11,6 +11,9 @@
               action="action_easycheckout_order" sequence="20"/>
     <menuitem id="menu_easycheckout_payouts" name="Payouts" parent="menu_easycheckout_root"
               action="action_easycheckout_payout" sequence="30"/>
+    <menuitem id="menu_easycheckout_account_settings" name="Account Settings"
+              parent="menu_easycheckout_root" action="action_easycheckout_account_settings"
+              sequence="80" groups="account.group_account_manager"/>
     <menuitem id="menu_easycheckout_settings" name="Settings" parent="menu_easycheckout_root"
               action="action_easycheckout_settings" sequence="90"
               groups="account.group_account_manager"/>

@@ -59,6 +59,34 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         product = self.find(calls, 'POST', '/api/checkouts/900/products')[0][2]
         self.assertEqual((product['name'], product['price']), ('Kurs', 99.0))
 
+    def test_vat_follows_products_added_later(self):
+        with self.fake_api(self.routes()):
+            checkout = self.env['easycheckout.checkout'].create({'name': 'Shop'})
+        with self.fake_api(self.routes()) as calls:
+            line = self.env['easycheckout.checkout.line'].create({
+                'checkout_id': checkout.id, 'name': 'T-Shirt', 'price': 25.0, 'vat_rate': 8.1,
+            })
+        settings = self.find(calls, 'PUT', '/api/checkouts/900')
+        self.assertTrue(settings, "Adding a product with VAT must update the checkout")
+        self.assertEqual((settings[-1][2]['vatEnabled'], settings[-1][2]['vatRate']), (True, 8.1))
+
+        with self.fake_api(self.routes()) as calls:
+            line.vat_rate = 2.6
+        self.assertEqual(self.find(calls, 'PUT', '/api/checkouts/900')[-1][2]['vatRate'], 2.6)
+
+        with self.fake_api(self.routes()) as calls:
+            line.unlink()
+        self.assertFalse(self.find(calls, 'PUT', '/api/checkouts/900')[-1][2]['vatEnabled'])
+
+    def test_product_without_vat_does_not_touch_the_checkout(self):
+        with self.fake_api(self.routes()):
+            checkout = self.env['easycheckout.checkout'].create({'name': 'Shop'})
+        with self.fake_api(self.routes()) as calls:
+            self.env['easycheckout.checkout.line'].create({
+                'checkout_id': checkout.id, 'name': 'Gratis', 'price': 0.0,
+            })
+        self.assertFalse(self.find(calls, 'PUT', '/api/checkouts/900'))
+
     def test_price_change_is_pushed(self):
         with self.fake_api(self.routes()):
             checkout = self.env['easycheckout.checkout'].create({
