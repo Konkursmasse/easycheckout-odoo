@@ -82,6 +82,19 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(tx.state, 'done')
 
+    def test_webhook_log_holds_no_customer_data(self):
+        tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
+        body = self._easycheckout_event(reference=tx.reference)
+
+        with self.assertLogs('odoo.addons.payment_easycheckout.controllers.main', 'INFO') as logs:
+            self._post_webhook(body, self._easycheckout_signature(body))
+        self._run_processing()
+
+        log = '\n'.join(logs.output)
+        self.assertIn('order.paid', log)
+        self.assertNotIn('buyer@example.com', log)
+        self.assertNotIn('Buyer', log)
+
     @mute_logger('odoo.addons.payment_easycheckout.controllers.main')
     def test_webhook_with_wrong_signature_is_rejected(self):
         tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
