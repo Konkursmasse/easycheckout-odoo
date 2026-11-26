@@ -87,6 +87,38 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
             })
         self.assertFalse(self.find(calls, 'PUT', '/api/checkouts/900'))
 
+    def test_products_follow_the_kind_of_checkout(self):
+        # easyCheckout issues tickets only for products of the kind "tickets": a checkout switched
+        # to tickets with its products left on "digital" sold without a ticket.
+        with self.fake_api(self.routes()):
+            checkout = self.env['easycheckout.checkout'].create({
+                'name': 'Konzert', 'product_type': 'digital',
+                'line_ids': [
+                    (0, 0, {'name': 'Eintritt', 'price': 30.0, 'product_type': 'digital'}),
+                    (0, 0, {'name': 'Poster', 'price': 15.0, 'product_type': 'physical'}),
+                ],
+            })
+        entry, poster = checkout.line_ids
+        with self.fake_api(self.routes()) as calls:
+            checkout.product_type = 'tickets'
+
+        self.assertEqual(entry.product_type, 'tickets')
+        self.assertEqual(poster.product_type, 'physical', "A kind set on purpose stays")
+        sent = [c[2]['productType'] for c in self.find(calls, 'PUT', '/api/products/910')]
+        self.assertEqual(sent, ['tickets'], "Only the changed product is sent, once")
+
+        # A line changed in the same save keeps the kind chosen for it.
+        with self.fake_api(self.routes()):
+            checkout.write({
+                'product_type': 'physical',
+                'line_ids': [(1, entry.id, {'product_type': 'food'})],
+            })
+        self.assertEqual(entry.product_type, 'food')
+
+        # Loading from easyCheckout does not touch the products: easyCheckout is the truth.
+        checkout.with_context(easycheckout_no_sync=True).product_type = 'digital'
+        self.assertEqual(poster.product_type, 'physical')
+
     def test_price_change_is_pushed(self):
         with self.fake_api(self.routes()):
             checkout = self.env['easycheckout.checkout'].create({
