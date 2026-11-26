@@ -8,7 +8,8 @@
     'website': 'https://easycheckout.io',
     'depends': ['account', 'product'],
     'data': [
-        'security/ir.access.csv',
+        'security/ir.model.access.csv',
+        'security/easycheckout_security.xml',
 
         'data/product_data.xml',
         'data/ir_cron_data.xml',
