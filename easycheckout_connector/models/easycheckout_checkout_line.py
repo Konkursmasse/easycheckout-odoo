@@ -133,7 +133,10 @@ class EasyCheckoutCheckoutLine(models.Model):
                 })
         lines = super().create(vals_list)
         if not self.env.context.get('easycheckout_no_sync'):
-            lines.filtered('checkout_id.easycheckout_id')._easycheckout_push()
+            linked = lines.filtered('checkout_id.easycheckout_id')
+            linked._easycheckout_push()
+            # The checkout carries the VAT switch: a product with VAT turns it on.
+            linked.filtered('vat_rate').checkout_id._easycheckout_push()
         return lines
 
     def write(self, vals):
@@ -150,17 +153,25 @@ class EasyCheckoutCheckoutLine(models.Model):
             existing._easycheckout_push_image()
         if OPTION_FIELDS & vals.keys():
             existing._easycheckout_push_options()
+        if 'vat_rate' in vals:
+            # The checkout carries the VAT switch and rate the checkout page calculates with.
+            existing.checkout_id._easycheckout_push()
         return res
 
     def unlink(self):
         # Check the rights before anything is deleted on easyCheckout.
         self.check_access('unlink')
-        if not self.env.context.get('easycheckout_no_sync'):
-            for line in self.filtered('easycheckout_id'):
-                line.company_id._easycheckout_request(
-                    'DELETE', f'/api/v1/products/{line.easycheckout_id}'
-                )
-        return super().unlink()
+        if self.env.context.get('easycheckout_no_sync'):
+            return super().unlink()
+        for line in self.filtered('easycheckout_id'):
+            line.company_id._easycheckout_request(
+                'DELETE', f'/api/v1/products/{line.easycheckout_id}'
+            )
+        # Removing the last product with VAT turns the VAT of the checkout off.
+        checkouts = self.filtered('vat_rate').checkout_id.filtered('easycheckout_id')
+        res = super().unlink()
+        checkouts.exists()._easycheckout_push()
+        return res
 
     # === ACTIONS === #
 
