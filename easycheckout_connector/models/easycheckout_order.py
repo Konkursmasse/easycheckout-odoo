@@ -30,7 +30,12 @@ class EasyCheckoutOrder(models.Model):
     easycheckout_id = fields.Integer(string="easyCheckout ID", required=True, readonly=True)
     company_id = fields.Many2one(comodel_name='res.company', required=True, readonly=True)
     checkout_id = fields.Many2one(comodel_name='easycheckout.checkout', readonly=True)
-    partner_id = fields.Many2one(comodel_name='res.partner', string="Customer", readonly=True)
+    partner_id = fields.Many2one(
+        comodel_name='res.partner', string="Contact", readonly=True,
+        help="The Odoo contact of the invoice, found by e-mail address when the order is booked.",
+    )
+    customer_name = fields.Char(string="Customer", readonly=True)
+    customer_email = fields.Char(string="Customer E-mail", readonly=True)
     currency_id = fields.Many2one(comodel_name='res.currency', required=True, readonly=True)
     amount_total = fields.Monetary(string="Total", readonly=True)
     amount_refunded = fields.Monetary(string="Refunded", readonly=True)
@@ -152,6 +157,9 @@ class EasyCheckoutOrder(models.Model):
             'paid_at': False if status in const.WAITING_STATUSES
             else _parse_datetime(data.get('paid_at') or data.get('created_at')),
             'payment_method': data.get('payment_method'),
+            # Known before a contact exists: a waiting order is booked only once it is paid.
+            'customer_name': (data.get('customer') or {}).get('name') or False,
+            'customer_email': (data.get('customer') or {}).get('email') or False,
             'status': status if status in const.WAITING_STATUSES else 'paid',
             'state': 'waiting' if status in const.WAITING_STATUSES else 'booked',
         })

@@ -10,7 +10,8 @@
                 <field name="ordered_at"/>
                 <field name="name"/>
                 <field name="checkout_id"/>
-                <field name="partner_id"/>
+                <field name="customer_name"/>
+                <field name="partner_id" optional="hide"/>
                 <field name="payment_method"/>
                 <field name="paid_at" optional="show"/>
                 <field name="amount_total" sum="Total"/>
@@ -51,7 +52,9 @@
                     </div>
                     <group>
                         <group>
-                            <field name="partner_id"/>
+                            <field name="customer_name"/>
+                            <field name="customer_email" widget="email"/>
+                            <field name="partner_id" invisible="not partner_id"/>
                             <field name="checkout_id"/>
                             <field name="ordered_at"/>
                             <field name="paid_at" invisible="not paid_at"/>
@@ -81,6 +84,8 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_email"/>
                 <field name="partner_id"/>
                 <field name="checkout_id"/>
                 <filter name="waiting" string="Waiting for Payment" domain="[('state', '=', 'waiting')]"/>

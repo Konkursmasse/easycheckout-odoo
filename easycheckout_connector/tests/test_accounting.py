@@ -303,6 +303,10 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         # Not paid yet: no payment date, only the day it was placed.
         self.assertFalse(order.paid_at)
         self.assertEqual(str(order.ordered_at), '2026-10-27 16:27:44')
+        # The customer shows before a contact exists for the invoice.
+        self.assertFalse(order.partner_id)
+        self.assertEqual((order.customer_name, order.customer_email),
+                         ('Anna Kunde', 'kunde@example.ch'))
 
         paid = {**waiting, 'payment_status': 'paid', 'paid_at': '2026-10-28T10:00:00.000Z'}
         routes = {
