@@ -1,5 +1,6 @@
 import json
 import pprint
+import time
 
 from werkzeug.exceptions import Forbidden
 
@@ -41,6 +42,8 @@ class EasyCheckoutController(http.Controller):
         if tx_sudo and tx_sudo.provider_reference:
             try:
                 payment_data = tx_sudo._easycheckout_fetch_payment_data()
+                if not cancel:
+                    payment_data = self._easycheckout_wait_for_confirmation(tx_sudo, payment_data)
                 # Cancel only an unpaid card/TWINT session, and only with the token of the cancel
                 # URL: a bank transfer or QR payment may still be on its way.
                 if (
@@ -94,6 +97,27 @@ class EasyCheckoutController(http.Controller):
             'currency': order.get('currency'),
         })
         return request.make_json_response({})
+
+    @staticmethod
+    def _easycheckout_wait_for_confirmation(tx_sudo, payment_data):
+        """ Ask easyCheckout again while a card or TWINT payment is still being confirmed.
+
+        Bank transfers and QR bills stay pending for days and are not waited for.
+
+        :param payment.transaction tx_sudo: The transaction of the customer returning.
+        :param dict payment_data: The payment data fetched on return.
+        :return: The latest payment data.
+        :rtype: dict
+        """
+        for _attempt in range(const.RETURN_RETRY_COUNT):
+            if payment_data.get('status') != 'pending':
+                break
+            time.sleep(const.RETURN_RETRY_DELAY)
+            try:
+                payment_data = tx_sudo._easycheckout_fetch_payment_data()
+            except ValidationError:
+                break  # Keep the last known status; the webhook will confirm it.
+        return payment_data
 
     @staticmethod
     def _easycheckout_find_transaction(order):
