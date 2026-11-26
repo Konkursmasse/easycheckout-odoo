@@ -249,6 +249,56 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(sum(order.credit_note_ids.mapped('amount_total')), 108.10)
         self.assertAlmostEqual(self.clearing_balance(), 0.0)
 
+    def mixed_order(self, order_id=501):
+        """ An order whose first line has no VAT: a voucher of 50, a book of 60 (2.6%) and a bag
+        of 40 (8.1%). """
+        if not self.env['easycheckout.checkout'].search([('easycheckout_id', '=', 80)]):
+            self.mixed_checkout()
+        items = [
+            {'productId': 41, 'name': 'Gutschein', 'price': 50.0, 'quantity': 1, 'total': 50.0},
+            {'productId': 42, 'name': 'Buch', 'price': 60.0, 'quantity': 1, 'total': 60.0},
+            {'productId': 43, 'name': 'Tasche', 'price': 40.0, 'quantity': 1, 'total': 40.0},
+        ]
+        order = self.import_order(self.order_data(
+            order_id=order_id, total=150.0, vat_amount=4.52, items=items, checkout_id=80,
+            vat_inclusive=True,
+        ))
+        self.assertEqual(order.state, 'booked', order.error_message)
+        return order
+
+    def refund_lines(self, credit_notes):
+        return sorted((l.tax_ids.amount, l.price_unit) for l in credit_notes.invoice_line_ids)
+
+    def test_partial_refund_is_shared_among_the_vat_rates(self):
+        # The first line had no VAT: the whole refund was booked without VAT before.
+        order = self.mixed_order()
+        order._easycheckout_apply_refund(30.0)
+        self.assertEqual(self.refund_lines(order.credit_note_ids),
+                         [(0.0, 10.0), (2.6, 12.0), (8.1, 8.0)])
+        self.assertEqual(order.credit_note_ids.amount_total, 30.0)
+
+        # The rest: each rate gets what is left of it, so the VAT refunded equals the invoice.
+        order._easycheckout_apply_refund(150.0)
+        self.assertEqual(order.status, 'refunded')
+        second = order.credit_note_ids.sorted('id')[-1]
+        self.assertEqual(self.refund_lines(second), [(0.0, 40.0), (2.6, 48.0), (8.1, 32.0)])
+        self.assertAlmostEqual(sum(order.credit_note_ids.mapped('amount_tax')),
+                               order.invoice_id.amount_tax, places=2)
+        self.assertAlmostEqual(self.clearing_balance(), 0.0)
+
+    def test_full_refund_mirrors_the_invoice(self):
+        order = self.mixed_order()
+        order._easycheckout_apply_refund(150.0)
+
+        invoice_lines = sorted((l.tax_ids.amount, l.price_unit, l.name)
+                               for l in order.invoice_id.invoice_line_ids)
+        credit_lines = sorted((l.tax_ids.amount, l.price_unit, l.name)
+                              for l in order.credit_note_ids.invoice_line_ids)
+        self.assertEqual(credit_lines, invoice_lines)
+        self.assertEqual(order.credit_note_ids.amount_tax, order.invoice_id.amount_tax)
+        self.assertEqual(order.credit_note_ids.amount_total, 150.0)
+        self.assertAlmostEqual(self.clearing_balance(), 0.0)
+
     # === PAYOUTS === #
 
     def payout_routes(self, order, balanced=True, amount=None):
