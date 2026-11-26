@@ -262,6 +262,20 @@ class EasyCheckoutCheckout(models.Model):
         self.ensure_one()
         return [code for code, field in const.PAYMENT_METHOD_FIELDS.items() if self[field]]
 
+    def _easycheckout_main_vat_rate(self):
+        """ Return the VAT rate of the checkout: the most common rate above 0 of its products,
+        the highest one on a tie.
+
+        easyCheckout applies it to amounts without a product of their own (e.g. a free amount at
+        the till) and names it on the invoice, so a product without VAT listed first must not
+        make it 0 while the checkout charges VAT.
+        """
+        self.ensure_one()
+        rates = [rate for rate in self.line_ids.mapped('vat_rate') if rate]
+        if not rates:
+            return 0.0
+        return max(set(rates), key=lambda rate: (rates.count(rate), rate))
+
     def _easycheckout_payload(self):
         """ Return the checkout in the format of the easyCheckout dashboard API. """
         self.ensure_one()
@@ -288,7 +302,7 @@ class EasyCheckoutCheckout(models.Model):
             'bankTransferEnabled': self.bank_transfer_enabled,
             'qrPaymentEnabled': self.qr_payment_enabled,
             'vatEnabled': any(rates),
-            'vatRate': rates[0] if rates else 0.0,
+            'vatRate': self._easycheckout_main_vat_rate(),
             'vatInclusive': self.vat_inclusive,
             'productType': self.product_type,
             'pickupEnabled': self.pickup_enabled,
