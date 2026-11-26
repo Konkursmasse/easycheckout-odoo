@@ -2,3 +2,4 @@ from . import test_checkout
 from . import test_accounting
 from . import test_webhook
 from . import test_connect
+from . import test_account_settings
