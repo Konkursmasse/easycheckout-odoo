@@ -6,8 +6,8 @@ from werkzeug.urls import url_decode, url_parse
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import hmac as hmac_tool
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.const import CURRENCY_MINOR_UNITS
 from odoo.addons.payment_easycheckout import const
 from odoo.addons.payment_easycheckout.controllers.main import EasyCheckoutController
@@ -71,7 +71,7 @@ class PaymentTransaction(models.Model):
             'success_url': f'{return_url}?ref={self.reference}',
             # Only the customer who got the cancel URL may cancel; the token proves it.
             'cancel_url': f'{return_url}?ref={self.reference}&cancel='
-                          f'{payment_utils.generate_access_token(self.reference)}',
+                          f'{self._easycheckout_cancel_token()}',
             'metadata': {
                 'odoo_reference': self.reference,
                 'source': 'odoo',
@@ -88,6 +88,14 @@ class PaymentTransaction(models.Model):
             },
         }
         return payload
+
+    def _easycheckout_cancel_token(self):
+        """ Return the token of the cancel URL, as `payment_utils.generate_access_token` would.
+
+        Odoo 18 builds that token from the environment of the HTTP request; this one also works
+        outside of a request. The return route checks it with `payment_utils.check_access_token`.
+        """
+        return hmac_tool(self.env(su=True), 'generate_access_token', self.reference)
 
     def _easycheckout_fetch_payment_data(self):
         """ Fetch the current status of the easyCheckout order linked to the transaction.
