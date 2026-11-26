@@ -104,6 +104,29 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
             })
         self.assertFalse(self.find(calls, 'PUT', '/api/checkouts/900'))
 
+    def test_saving_only_products_does_not_send_the_checkout_again(self):
+        with self.fake_api(self.routes()):
+            checkout = self.env['easycheckout.checkout'].create({
+                'name': 'Shop', 'line_ids': [(0, 0, {'name': 'Kurs', 'price': 99.0, 'vat_rate': 8.1})],
+            })
+        # As the form saves it: only the products changed.
+        with self.fake_api(self.routes()) as calls:
+            checkout.write({'line_ids': [(1, checkout.line_ids.id, {'name': 'Kurs 2'})]})
+        self.assertEqual([c[:2] for c in calls], [('PUT', '/api/products/910')])
+
+        # A product with VAT added in the form updates the checkout once, not twice.
+        with self.fake_api(self.routes({
+            ('POST', '/api/checkouts/900/products'): {'product': {'id': 911}},
+            ('PUT', '/api/products/911'): {'product': {}},
+        })) as calls:
+            checkout.write({'line_ids': [(0, 0, {'name': 'Buch', 'price': 30.0, 'vat_rate': 2.6})]})
+        self.assertEqual(len(self.find(calls, 'PUT', '/api/checkouts/900')), 1)
+
+        # A field of the checkout itself is still sent.
+        with self.fake_api(self.routes()) as calls:
+            checkout.write({'name': 'Shop 2', 'line_ids': [(1, checkout.line_ids[0].id, {'price': 98.0})]})
+        self.assertEqual(self.find(calls, 'PUT', '/api/checkouts/900')[-1][2]['name'], 'Shop 2')
+
     def test_products_follow_the_kind_of_checkout(self):
         # easyCheckout issues tickets only for products of the kind "tickets": a checkout switched
         # to tickets with its products left on "digital" sold without a ticket.

@@ -9,6 +9,9 @@ from odoo.exceptions import UserError
 
 from odoo.addons.easycheckout_connector import const
 
+# One2many fields whose records push themselves to easyCheckout.
+SELF_SYNCED_FIELDS = {'line_ids', 'category_ids', 'ticket_ids'}
+
 
 def _slugify(text):
     slug = ''.join(c if c.isalnum() else '-' for c in (text or '').lower())
@@ -179,7 +182,10 @@ class EasyCheckoutCheckout(models.Model):
                 if checkout.product_type != vals['product_type']
             }
         res = super().write(vals)
-        if not self.env.context.get('easycheckout_no_sync'):
+        # Products and categories send their own changes (and the checkout too when its VAT
+        # follows them): saving only those must not send the whole checkout once more. Each
+        # request to easyCheckout takes seconds, so this is felt on every save.
+        if not self.env.context.get('easycheckout_no_sync') and vals.keys() - SELF_SYNCED_FIELDS:
             self._easycheckout_push()
         for checkout, old_kind in old_kinds.items():
             # After the write: a line changed in the same save keeps its new kind. Writing the
