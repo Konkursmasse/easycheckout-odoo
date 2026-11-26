@@ -137,7 +137,7 @@ class TestEasyCheckoutAccountSettings(EasyCheckoutConnectorCommon):
         user = self.env['res.users'].create({
             'name': 'Buchhalterin', 'login': 'buchhalterin@example.ch',
             'company_id': self.company.id, 'company_ids': [(6, 0, self.company.ids)],
-            'group_ids': [(6, 0, [self.env.ref('account.group_account_invoice').id])],
+            'groups_id': [(6, 0, [self.env.ref('account.group_account_invoice').id])],
         })
         with self.fake_api(self.routes()) as calls, self.assertRaises(Exception):
             settings.with_user(user).action_save()

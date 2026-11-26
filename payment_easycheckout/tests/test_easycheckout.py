@@ -15,7 +15,8 @@ from odoo.addons.payment_easycheckout.tests.common import EasyCheckoutCommon
 
 
 SEND_API_REQUEST = (
-    'odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request'
+    'odoo.addons.payment_easycheckout.models.payment_provider.PaymentProvider'
+    '._easycheckout_send_api_request'
 )
 SLEEP = 'odoo.addons.payment_easycheckout.controllers.main.time.sleep'
 OWN_TX = (
@@ -48,7 +49,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         self.assertEqual(payload['metadata']['odoo_reference'], tx.reference)
         self.assertIn(f'ref={tx.reference}', payload['success_url'])
         self.assertTrue(payload['cancel_url'].endswith(
-            'cancel=' + payment_utils.generate_access_token(tx.reference, env=self.env)
+            'cancel=' + payment_utils.generate_access_token(tx.reference)
         ))
 
     def test_rendering_values_keep_the_payment_url_parameters(self):
@@ -236,7 +237,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         tx = self._create_transaction('redirect', provider_reference=str(self.order_id))
         url = self._build_url(EasyCheckoutController._return_url)
         order = {'data': {'payment_status': 'pending', 'total': self.amount, 'currency': 'CHF'}}
-        token = payment_utils.generate_access_token(tx.reference, env=self.env)
+        token = payment_utils.generate_access_token(tx.reference)
         with patch(SEND_API_REQUEST, return_value=order):
             self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': token})
 
@@ -259,7 +260,7 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
         order = {'data': {
             'payment_status': 'pending_transfer', 'total': self.amount, 'currency': 'CHF',
         }}
-        token = payment_utils.generate_access_token(tx.reference, env=self.env)
+        token = payment_utils.generate_access_token(tx.reference)
         with patch(SEND_API_REQUEST, return_value=order):
             self._make_http_get_request(url, params={'ref': tx.reference, 'cancel': token})
 

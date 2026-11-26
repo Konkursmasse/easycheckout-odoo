@@ -1,16 +1,19 @@
 import hashlib
 import hmac
+import logging
+import pprint
 import time
+from urllib.parse import urljoin
+
+import requests
 
 from odoo import _, fields, models, service
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import urls
 
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_easycheckout import const
 
 
-_logger = get_payment_logger(__name__)
+_logger = logging.getLogger(__name__)
 
 
 class PaymentProvider(models.Model):
@@ -75,9 +78,9 @@ class PaymentProvider(models.Model):
             raise UserError(_("Please enter the API key first."))
 
         from odoo.addons.payment_easycheckout.controllers.main import EasyCheckoutController
-        webhook_url = urls.urljoin(self.get_base_url(), EasyCheckoutController._webhook_url)
+        webhook_url = urljoin(self.get_base_url(), EasyCheckoutController._webhook_url)
         try:
-            response = self._send_api_request(
+            response = self._easycheckout_send_api_request(
                 'POST', '/api/v1/webhooks/endpoints',
                 json={'url': webhook_url, 'events': const.WEBHOOK_EVENTS},
             )
@@ -133,18 +136,47 @@ class PaymentProvider(models.Model):
 
     # === REQUEST HELPERS === #
 
-    def _build_request_url(self, endpoint, **kwargs):
-        """ Override of `payment` to build the request URL. """
-        if self.code != 'easycheckout':
-            return super()._build_request_url(endpoint, **kwargs)
+    def _easycheckout_send_api_request(self, method, endpoint, json=None, reference=None):
+        """ Make a request to the easyCheckout API.
+
+        Note: self.ensure_one()
+
+        :param str method: The HTTP method of the request.
+        :param str endpoint: The endpoint of the API, e.g. `/api/v1/orders/1`.
+        :param dict json: The JSON payload of the request.
+        :param str reference: The transaction reference, for the logs.
+        :return: The JSON content of the response.
+        :rtype: dict
+        :raise ValidationError: If easyCheckout cannot be reached or answers with an error.
+        """
+        self.ensure_one()
+        url = self._easycheckout_build_request_url(endpoint)
+        try:
+            response = requests.request(
+                method, url, json=json, headers=self._easycheckout_build_request_headers(),
+                timeout=60,
+            )
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            _logger.exception("Unable to reach easyCheckout at %s (%s)", url, reference)
+            raise ValidationError(_("easyCheckout: Could not establish the connection to the API."))
+        if not response.ok:
+            try:
+                message = self._easycheckout_parse_response_error(response)
+            except ValueError:
+                message = response.text
+            _logger.warning(
+                "Invalid API request at %s (%s) with data:\n%s", url, reference, pprint.pformat(json)
+            )
+            raise ValidationError(_(
+                "easyCheckout: The communication with the API failed. Details: %s", message
+            ))
+        return response.json() if response.content else {}
+
+    def _easycheckout_build_request_url(self, endpoint):
         base_url = (self.sudo().easycheckout_api_url or const.DEFAULT_API_URL).rstrip('/') + '/'
-        return urls.urljoin(base_url, endpoint.strip('/'))
+        return urljoin(base_url, endpoint.strip('/'))
 
-    def _build_request_headers(self, *args, **kwargs):
-        """ Override of `payment` to build the request headers. """
-        if self.code != 'easycheckout':
-            return super()._build_request_headers(*args, **kwargs)
-
+    def _easycheckout_build_request_headers(self):
         odoo_version = service.common.exp_version()['server_version']
         module_version = self.env.ref('base.module_payment_easycheckout').installed_version
         return {
@@ -154,9 +186,8 @@ class PaymentProvider(models.Model):
             'User-Agent': f'Odoo/{odoo_version} easyCheckoutOdoo/{module_version}',
         }
 
-    def _parse_response_error(self, response):
-        """ Override of `payment` to parse the error message. """
-        if self.code != 'easycheckout':
-            return super()._parse_response_error(response)
+    def _easycheckout_parse_response_error(self, response):
         error = response.json().get('error') or {}
+        if isinstance(error, str):
+            return error
         return error.get('message') or response.text

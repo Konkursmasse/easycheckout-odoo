@@ -17,7 +17,7 @@ class EasyCheckoutCommon(PaymentCommon):
             'easycheckout_webhook_secret': 'whsec_dummy',
         })
         cls.provider = cls.easycheckout
-        cls.currency = cls._enable_currency('CHF')
+        cls.currency = cls._prepare_currency('CHF')
 
         cls.order_id = 4711
 

@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+
 from odoo.tests import tagged
 
 from odoo.addons.easycheckout_connector.tests.common import EasyCheckoutConnectorCommon
@@ -5,6 +7,16 @@ from odoo.addons.easycheckout_connector.tests.common import EasyCheckoutConnecto
 
 @tagged('post_install', '-at_install')
 class TestEasyCheckoutConnect(EasyCheckoutConnectorCommon):
+
+    @contextmanager
+    def _shared_test_cursor(self):
+        """ New cursors of the registry reuse the test cursor (Odoo 18). """
+        self.env.flush_all()
+        self.registry.enter_test_mode(self.cr)
+        try:
+            yield
+        finally:
+            self.registry.leave_test_mode()
 
     def routes(self, webhook_url):
         return {
@@ -26,7 +38,7 @@ class TestEasyCheckoutConnect(EasyCheckoutConnectorCommon):
         # The web client saves the wizard before it calls the button.
         self.env.flush_all()
         # The wipe runs in a cursor of its own; in test mode it wraps the test cursor.
-        with self.enter_registry_test_mode(), self.fake_api(self.routes(webhook_url)) as calls:
+        with self._shared_test_cursor(), self.fake_api(self.routes(webhook_url)) as calls:
             wizard.action_connect()
 
         self.assertEqual(self.company.easycheckout_api_key, 'eck_live_new')

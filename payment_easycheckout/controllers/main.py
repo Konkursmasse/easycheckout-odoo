@@ -1,4 +1,5 @@
 import json
+import logging
 import pprint
 import time
 
@@ -10,11 +11,10 @@ from odoo.http import request
 
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.controllers.post_processing import PaymentPostProcessing
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_easycheckout import const
 
 
-_logger = get_payment_logger(__name__)
+_logger = logging.getLogger(__name__)
 
 
 class EasyCheckoutController(http.Controller):
@@ -37,8 +37,8 @@ class EasyCheckoutController(http.Controller):
         :param str cancel: Set when the customer cancelled on the payment page.
         """
         _logger.info("handling redirection from easyCheckout for reference %s", ref)
-        tx_sudo = request.env['payment.transaction'].sudo()._search_by_reference(
-            'easycheckout', {'reference': ref}
+        tx_sudo = request.env['payment.transaction'].sudo().search(
+            [('reference', '=', ref or False), ('provider_code', '=', 'easycheckout')], limit=1
         )
         if tx_sudo and tx_sudo.provider_reference:
             try:
@@ -53,7 +53,7 @@ class EasyCheckoutController(http.Controller):
                     and payment_utils.check_access_token(cancel, tx_sudo.reference)
                 ):
                     payment_data['status'] = 'canceled'
-                tx_sudo._process('easycheckout', payment_data)
+                tx_sudo._handle_notification_data('easycheckout', payment_data)
             except ValidationError:
                 # The webhook or the polling cron will confirm the payment later.
                 _logger.warning("Unable to fetch the easyCheckout status of %s", ref)
@@ -91,7 +91,7 @@ class EasyCheckoutController(http.Controller):
             _logger.warning("Received an easyCheckout webhook with an invalid signature.")
             raise Forbidden()
 
-        tx_sudo._process('easycheckout', {
+        tx_sudo._handle_notification_data('easycheckout', {
             'reference': tx_sudo.reference,
             'status': status,
             'amount': order.get('amount'),
@@ -144,7 +144,9 @@ class EasyCheckoutController(http.Controller):
         tx_model = request.env['payment.transaction'].sudo()
         reference = (order.get('metadata') or {}).get('odoo_reference')
         if reference:
-            return tx_model._search_by_reference('easycheckout', {'reference': reference})
+            return tx_model.search(
+                [('reference', '=', reference), ('provider_code', '=', 'easycheckout')], limit=1
+            )
         if order.get('id'):
             return tx_model.search([
                 ('provider_code', '=', 'easycheckout'),

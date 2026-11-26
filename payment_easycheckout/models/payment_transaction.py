@@ -1,19 +1,19 @@
+import logging
 from datetime import timedelta
+from urllib.parse import urljoin
 
 from werkzeug.urls import url_decode, url_parse
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools import urls
 
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.const import CURRENCY_MINOR_UNITS
-from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_easycheckout import const
 from odoo.addons.payment_easycheckout.controllers.main import EasyCheckoutController
 
 
-_logger = get_payment_logger(__name__)
+_logger = logging.getLogger(__name__)
 
 
 class PaymentTransaction(models.Model):
@@ -33,7 +33,7 @@ class PaymentTransaction(models.Model):
 
         payload = self._easycheckout_prepare_payment_session_payload()
         try:
-            response = self._send_api_request('POST', '/api/v1/payment-sessions', json=payload)
+            response = self.provider_id._easycheckout_send_api_request('POST', '/api/v1/payment-sessions', json=payload)
         except ValidationError as error:
             self._set_error(str(error))
             return {}
@@ -57,7 +57,7 @@ class PaymentTransaction(models.Model):
         :rtype: dict
         """
         base_url = self.provider_id.get_base_url()
-        return_url = urls.urljoin(base_url, EasyCheckoutController._return_url)
+        return_url = urljoin(base_url, EasyCheckoutController._return_url)
         minor_units = CURRENCY_MINOR_UNITS.get(
             self.currency_id.name, self.currency_id.decimal_places
         )
@@ -71,7 +71,7 @@ class PaymentTransaction(models.Model):
             'success_url': f'{return_url}?ref={self.reference}',
             # Only the customer who got the cancel URL may cancel; the token proves it.
             'cancel_url': f'{return_url}?ref={self.reference}&cancel='
-                          f'{payment_utils.generate_access_token(self.reference, env=self.env)}',
+                          f'{payment_utils.generate_access_token(self.reference)}',
             'metadata': {
                 'odoo_reference': self.reference,
                 'source': 'odoo',
@@ -97,7 +97,7 @@ class PaymentTransaction(models.Model):
         :raise ValidationError: If the order cannot be fetched.
         """
         self.ensure_one()
-        response = self.provider_id._send_api_request(
+        response = self.provider_id._easycheckout_send_api_request(
             'GET', f'/api/v1/orders/{self.provider_reference}', reference=self.reference
         )
         order = response.get('data') or {}
@@ -108,31 +108,47 @@ class PaymentTransaction(models.Model):
             'currency': order.get('currency'),
         }
 
-    @api.model
-    def _extract_reference(self, provider_code, payment_data):
-        """ Override of `payment` to extract the reference from the payment data. """
-        if provider_code != 'easycheckout':
-            return super()._extract_reference(provider_code, payment_data)
-        return payment_data.get('reference')
+    def _get_tx_from_notification_data(self, provider_code, notification_data):
+        """ Override of `payment` to find the transaction based on the easyCheckout data. """
+        tx = super()._get_tx_from_notification_data(provider_code, notification_data)
+        if provider_code != 'easycheckout' or len(tx) == 1:
+            return tx
 
-    def _extract_amount_data(self, payment_data):
-        """ Override of `payment` to extract the amount and currency from the payment data. """
+        reference = notification_data.get('reference')
+        tx = self.search([('reference', '=', reference), ('provider_code', '=', 'easycheckout')])
+        if not tx:
+            raise ValidationError(_(
+                "easyCheckout: No transaction found matching reference %s.", reference
+            ))
+        return tx
+
+    def _process_notification_data(self, notification_data):
+        """ Override of `payment` to update the transaction based on the easyCheckout data. """
+        super()._process_notification_data(notification_data)
         if self.provider_code != 'easycheckout':
-            return super()._extract_amount_data(payment_data)
+            return
 
         # Only a payment carries the amount to compare; refund events report other amounts.
-        if payment_data.get('status') != 'paid':
-            return None
-        amount = payment_data.get('amount')
-        return {
-            'amount': float(amount) if amount is not None else None,
-            'currency_code': (payment_data.get('currency') or '').upper(),
-        }
+        if notification_data.get('status') == 'paid' and not self._easycheckout_amount_matches(
+            notification_data
+        ):
+            _logger.warning(
+                "easyCheckout reported another amount for %s: %s", self.reference, notification_data
+            )
+            self._set_error(_("easyCheckout reported a payment of another amount or currency."))
+            return
+        self._easycheckout_apply_updates(notification_data)
 
-    def _apply_updates(self, payment_data):
-        """ Override of `payment` to update the transaction based on the payment data. """
-        if self.provider_code != 'easycheckout':
-            return super()._apply_updates(payment_data)
+    def _easycheckout_amount_matches(self, payment_data):
+        """ Tell whether the paid amount and currency are those of the transaction. """
+        amount = payment_data.get('amount')
+        currency = (payment_data.get('currency') or '').upper()
+        if amount is None or currency != self.currency_id.name:
+            return False
+        return self.currency_id.compare_amounts(float(amount), self.amount) == 0
+
+    def _easycheckout_apply_updates(self, payment_data):
+        """ Update the transaction state based on the payment data. """
 
         status = payment_data.get('status')
         if status == 'paid':
@@ -179,6 +195,6 @@ class PaymentTransaction(models.Model):
         ])
         for tx in txs:
             try:
-                tx._process('easycheckout', tx._easycheckout_fetch_payment_data())
+                tx._handle_notification_data('easycheckout', tx._easycheckout_fetch_payment_data())
             except ValidationError:
                 _logger.warning("Could not fetch the easyCheckout status of %s.", tx.reference)
