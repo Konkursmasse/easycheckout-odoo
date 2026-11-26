@@ -1,8 +1,6 @@
 import json
 import secrets
-from urllib.parse import quote
-
-from odoo.tools import urls
+from urllib.parse import quote, urljoin
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -144,7 +142,7 @@ class EasyCheckoutCheckout(models.Model):
             base_url = (
                 checkout.company_id.sudo().easycheckout_api_url or const.DEFAULT_API_URL
             ).rstrip('/') + '/'
-            checkout.url = urls.urljoin(base_url, f'c/{checkout.slug}')
+            checkout.url = urljoin(base_url, f'c/{checkout.slug}')
             checkout.qr_url = '/report/barcode/QR/%s?width=300&height=300' % quote(
                 checkout.url, safe=''
             )

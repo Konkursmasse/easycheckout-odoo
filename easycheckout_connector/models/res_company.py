@@ -2,9 +2,9 @@ import hashlib
 import hmac
 import logging
 import time
+from urllib.parse import urljoin
 
 import requests
-from odoo.tools import urls
 
 from odoo import fields, models, release
 from odoo.exceptions import UserError
@@ -73,7 +73,7 @@ class ResCompany(models.Model):
         if not public and not token and not company.easycheckout_api_key:
             raise UserError(self.env._("Connect Odoo with easyCheckout first."))
         base_url = (company.easycheckout_api_url or const.DEFAULT_API_URL).rstrip('/') + '/'
-        url = urls.urljoin(base_url, endpoint.strip('/'))
+        url = urljoin(base_url, endpoint.strip('/'))
         module = self.env.ref('base.module_easycheckout_connector', raise_if_not_found=False)
         headers = {
             'Accept': 'application/json',

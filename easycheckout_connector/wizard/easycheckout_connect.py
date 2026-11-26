@@ -1,4 +1,4 @@
-from odoo.tools import urls
+from urllib.parse import urljoin
 
 from odoo import fields, models
 from odoo.exceptions import UserError
@@ -58,7 +58,7 @@ class EasyCheckoutConnect(models.TransientModel):
         company._easycheckout_setup_accounting()
 
         from odoo.addons.easycheckout_connector.controllers.main import EasyCheckoutConnectorController
-        webhook_url = urls.urljoin(company.get_base_url(), EasyCheckoutConnectorController._webhook_url)
+        webhook_url = urljoin(company.get_base_url(), EasyCheckoutConnectorController._webhook_url)
         self._easycheckout_remove_webhooks(company, webhook_url, token)
         endpoint = company._easycheckout_request(
             'POST', '/api/v1/webhooks/endpoints',
