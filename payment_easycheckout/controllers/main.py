@@ -9,6 +9,7 @@ from odoo.exceptions import ValidationError
 from odoo.http import request
 
 from odoo.addons.payment import utils as payment_utils
+from odoo.addons.payment.controllers.post_processing import PaymentPostProcessing
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_easycheckout import const
 
@@ -42,7 +43,7 @@ class EasyCheckoutController(http.Controller):
         if tx_sudo and tx_sudo.provider_reference:
             try:
                 payment_data = tx_sudo._easycheckout_fetch_payment_data()
-                if not cancel:
+                if not cancel and self._easycheckout_is_own_transaction(tx_sudo):
                     payment_data = self._easycheckout_wait_for_confirmation(tx_sudo, payment_data)
                 # Cancel only an unpaid card/TWINT session, and only with the token of the cancel
                 # URL: a bank transfer or QR payment may still be on its way.
@@ -99,10 +100,23 @@ class EasyCheckoutController(http.Controller):
         return request.make_json_response({})
 
     @staticmethod
+    def _easycheckout_is_own_transaction(tx_sudo):
+        """ Tell whether the visitor started this transaction in their own browser session.
+
+        The return route is public: without this check, anyone knowing the reference of a pending
+        payment could keep a worker waiting with every request.
+
+        :param payment.transaction tx_sudo: The transaction of the return.
+        :rtype: bool
+        """
+        return request.session.get(PaymentPostProcessing.MONITORED_TX_ID_KEY) == tx_sudo.id
+
+    @staticmethod
     def _easycheckout_wait_for_confirmation(tx_sudo, payment_data):
         """ Ask easyCheckout again while a card or TWINT payment is still being confirmed.
 
-        Bank transfers and QR bills stay pending for days and are not waited for.
+        Bank transfers and QR bills stay pending for days and are not waited for. Only the visitor
+        who started the payment waits, see `_easycheckout_is_own_transaction`.
 
         :param payment.transaction tx_sudo: The transaction of the customer returning.
         :param dict payment_data: The payment data fetched on return.
