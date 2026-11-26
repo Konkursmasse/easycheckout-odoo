@@ -95,6 +95,32 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
             line.unlink()
         self.assertFalse(self.find(calls, 'PUT', '/api/checkouts/900')[-1][2]['vatEnabled'])
 
+    def test_checkout_rate_ignores_products_without_vat(self):
+        with self.fake_api(self.routes()) as calls:
+            self.env['easycheckout.checkout'].create({
+                'name': 'Buchhandlung',
+                'line_ids': [
+                    (0, 0, {'name': 'Gutschein', 'price': 50.0, 'vat_rate': 0.0}),
+                    (0, 0, {'name': 'Buch', 'price': 30.0, 'vat_rate': 2.6}),
+                    (0, 0, {'name': 'Kalender', 'price': 20.0, 'vat_rate': 2.6}),
+                    (0, 0, {'name': 'Tasche', 'price': 15.0, 'vat_rate': 8.1}),
+                ],
+            })
+        # A product without VAT listed first gave the checkout the rate 0 with VAT on.
+        settings = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]
+        self.assertEqual((settings['vatEnabled'], settings['vatRate']), (True, 2.6))
+
+    def test_checkout_rate_on_a_tie_is_the_highest(self):
+        with self.fake_api(self.routes()) as calls:
+            self.env['easycheckout.checkout'].create({
+                'name': 'Laden',
+                'line_ids': [
+                    (0, 0, {'name': 'Buch', 'price': 30.0, 'vat_rate': 2.6}),
+                    (0, 0, {'name': 'Tasche', 'price': 15.0, 'vat_rate': 8.1}),
+                ],
+            })
+        self.assertEqual(self.find(calls, 'PUT', '/api/checkouts/900')[0][2]['vatRate'], 8.1)
+
     def test_product_without_vat_does_not_touch_the_checkout(self):
         with self.fake_api(self.routes()):
             checkout = self.env['easycheckout.checkout'].create({'name': 'Shop'})
