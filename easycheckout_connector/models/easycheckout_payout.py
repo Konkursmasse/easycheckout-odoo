@@ -41,9 +41,9 @@ class EasyCheckoutPayout(models.Model):
         comodel_name='easycheckout.order', inverse_name='payout_id', string="Orders"
     )
 
-    _name_unique = models.Constraint(
-        'unique(company_id, name)', "This easyCheckout payout is already imported."
-    )
+    _sql_constraints = [(
+        'name_unique', 'unique(company_id, name)', "This easyCheckout payout is already imported.",
+    )]
 
     def action_retry(self):
         for payout in self.filtered(lambda p: p.state == 'error'):

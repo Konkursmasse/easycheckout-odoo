@@ -71,9 +71,10 @@ class EasyCheckoutOrder(models.Model):
     )
     payout_id = fields.Many2one(comodel_name='easycheckout.payout', string="Payout", readonly=True)
 
-    _easycheckout_id_unique = models.Constraint(
-        'unique(company_id, easycheckout_id)', "This easyCheckout order is already imported."
-    )
+    _sql_constraints = [(
+        'easycheckout_id_unique', 'unique(company_id, easycheckout_id)',
+        "This easyCheckout order is already imported.",
+    )]
 
     # === ACTIONS === #
 

@@ -1,7 +1,6 @@
 import hashlib
 import hmac
 import logging
-import pprint
 import time
 from urllib.parse import urljoin
 
@@ -164,8 +163,10 @@ class PaymentProvider(models.Model):
                 message = self._easycheckout_parse_response_error(response)
             except ValueError:
                 message = response.text
+            # No payload in the log: it holds the customer's data and the cancel token.
             _logger.warning(
-                "Invalid API request at %s (%s) with data:\n%s", url, reference, pprint.pformat(json)
+                "easyCheckout API error %s at %s %s (%s)", response.status_code, method, endpoint,
+                reference,
             )
             raise ValidationError(_(
                 "easyCheckout: The communication with the API failed. Details: %s", message

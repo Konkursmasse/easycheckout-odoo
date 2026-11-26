@@ -128,10 +128,10 @@ class EasyCheckoutCheckout(models.Model):
     order_count = fields.Integer(compute='_compute_order_count')
     amount_sold = fields.Monetary(string="Sold", compute='_compute_order_count')
 
-    _easycheckout_id_unique = models.Constraint(
-        'unique(company_id, easycheckout_id)',
+    _sql_constraints = [(
+        'easycheckout_id_unique', 'unique(company_id, easycheckout_id)',
         "This easyCheckout checkout is already linked.",
-    )
+    )]
 
     @api.depends('slug', 'company_id')
     def _compute_url(self):

@@ -1,6 +1,5 @@
 import json
 import logging
-import pprint
 import time
 
 from werkzeug.exceptions import Forbidden
@@ -75,7 +74,10 @@ class EasyCheckoutController(http.Controller):
         except ValueError:
             _logger.warning("Received an easyCheckout webhook with an invalid body.")
             raise Forbidden()
-        _logger.info("notification received from easyCheckout:\n%s", pprint.pformat(event))
+        # Only the event, not its data: it holds the customer's name and e-mail address.
+        _logger.info(
+            "notification received from easyCheckout: %s %s", event.get('type'), event.get('id')
+        )
 
         status = const.EVENT_STATUS_MAPPING.get(event.get('type'))
         order = (event.get('data') or {}).get('order') or {}
