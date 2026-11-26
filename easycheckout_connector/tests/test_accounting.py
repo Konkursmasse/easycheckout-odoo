@@ -50,6 +50,65 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
         self.assertEqual(order.invoice_id.amount_total, 100.0)
         self.assertEqual(len(order.invoice_id.invoice_line_ids), 2)
 
+    def mixed_checkout(self, checkout_id=80):
+        """ A checkout whose first product has no VAT, as a voucher. """
+        return self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
+            'name': 'Buchhandlung', 'easycheckout_id': checkout_id, 'slug': f'buch-{checkout_id}',
+            'line_ids': [
+                (0, 0, {'name': 'Gutschein', 'price': 50.0, 'vat_rate': 0.0, 'easycheckout_id': 41}),
+                (0, 0, {'name': 'Buch', 'price': 60.0, 'vat_rate': 2.6, 'easycheckout_id': 42}),
+                (0, 0, {'name': 'Tasche', 'price': 40.0, 'vat_rate': 8.1, 'easycheckout_id': 43}),
+            ],
+        })
+
+    def adjustments(self, order):
+        lines = order.invoice_id.invoice_line_ids.filtered(lambda l: l.price_unit < 0)
+        return sorted((l.tax_ids.amount, l.price_unit) for l in lines)
+
+    def test_discount_is_shared_among_the_vat_rates(self):
+        # A voucher of 10 on a book (2.6%) and a bag (8.1%): each rate carries its part. The first
+        # product of the checkout has no VAT, which made the whole discount tax-free before.
+        self.mixed_checkout()
+        items = [
+            {'productId': 42, 'name': 'Buch', 'price': 60.0, 'quantity': 1, 'total': 60.0},
+            {'productId': 43, 'name': 'Tasche', 'price': 40.0, 'quantity': 1, 'total': 40.0},
+        ]
+        order = self.import_order(self.order_data(
+            total=90.0, vat_amount=4.06, items=items, checkout_id=80, vat_inclusive=True,
+        ))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        self.assertEqual(order.invoice_id.amount_total, 90.0)
+        self.assertEqual(self.adjustments(order), [(2.6, -6.0), (8.1, -4.0)])
+        # 60 and 40 with VAT, less 6 and 4: 1.37 + 2.70.
+        self.assertAlmostEqual(order.invoice_id.amount_tax, 4.07, places=2)
+
+        # One rate only: the discount follows it, in one line.
+        items = [{'productId': 42, 'name': 'Buch', 'price': 60.0, 'quantity': 1, 'total': 60.0}]
+        order = self.import_order(self.order_data(
+            order_id=502, total=50.0, vat_amount=1.27, items=items, checkout_id=80,
+        ))
+        self.assertEqual(self.adjustments(order), [(2.6, -10.0)])
+
+    def test_item_without_product_takes_its_own_or_the_main_rate(self):
+        self.mixed_checkout()
+        items = [
+            # A product deleted since: the main rate of the checkout, not the one of its first product.
+            {'productId': 99, 'name': 'Alter Kurs', 'price': 108.10, 'quantity': 1, 'total': 108.10},
+            # easyCheckout tells the rate it charged.
+            {'productId': 98, 'name': 'Karte', 'price': 10.26, 'quantity': 1, 'total': 10.26,
+             'vatRate': 2.6},
+        ]
+        order = self.import_order(self.order_data(
+            total=118.36, vat_amount=8.36, items=items, checkout_id=80,
+        ))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        lines = order.invoice_id.invoice_line_ids
+        self.assertEqual(sorted(lines.mapped(lambda l: (l.name, l.tax_ids.amount))),
+                         [('Alter Kurs', 8.1), ('Karte', 2.6)])
+        self.assertEqual(order.invoice_id.amount_total, 118.36)
+
     def test_order_without_vat_has_no_tax(self):
         order = self.import_order(self.order_data(total=50.0, vat_amount=0.0))
 

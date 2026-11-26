@@ -203,7 +203,10 @@ class EasyCheckoutOrder(models.Model):
     def _easycheckout_invoice_lines(self, data):
         """ Build the invoice lines with the item prices of the order.
 
-        They are gross prices, or net prices if the checkout adds the VAT on top.
+        They are gross prices, or net prices if the checkout adds the VAT on top. What the items
+        do not explain (vouchers, delivery fees, rounding) is a gross amount shared among the
+        VAT rates of the items, as their part of the order: in Switzerland a discount or a fee
+        follows the supply it belongs to.
         """
         self.ensure_one()
         company = self.company_id
@@ -211,14 +214,19 @@ class EasyCheckoutOrder(models.Model):
         order_rate = self._easycheckout_order_vat_rate(data)
         inclusive = self._easycheckout_vat_inclusive()
         commands = []
-        items_total = 0.0
+        gross_by_rate = {}
         for item in data.get('items') or []:
             quantity = item.get('quantity') or 1
             price = item.get('price') or 0.0
             line = self.checkout_id.line_ids.filtered(
                 lambda l: l.easycheckout_id and l.easycheckout_id == item.get('productId')
             )[:1]
-            rate = line.vat_rate if line else order_rate
+            if line:
+                rate = line.vat_rate
+            elif item.get('vatRate') is not None:
+                rate = float(item['vatRate'])  # The rate easyCheckout charged for this item.
+            else:
+                rate = order_rate
             product = line.product_id or company.easycheckout_sale_product_id
             tax = self._easycheckout_tax(rate, inclusive=inclusive)
             commands.append(Command.create({
@@ -228,21 +236,57 @@ class EasyCheckoutOrder(models.Model):
                 'price_unit': price,
                 'tax_ids': [Command.set(tax.ids)],
             }))
-            items_total += tax.compute_all(price, currency, quantity)['total_included'] \
-                if tax else quantity * price
-        # Vouchers, delivery fees and rounding: the invoice must equal what was paid.
+            gross = tax.compute_all(price, currency, quantity)['total_included']                 if tax else quantity * price
+            gross_by_rate[rate] = gross_by_rate.get(rate, 0.0) + gross
+        # The invoice must equal what was paid.
+        items_total = sum(gross_by_rate.values())
         difference = float_round(self.amount_total - items_total, precision_rounding=currency.rounding)
-        if not commands or not float_is_zero(difference, precision_rounding=currency.rounding):
-            commands.append(Command.create({
-                'product_id': company.easycheckout_sale_product_id.id,
-                'name': self.env._("Discount / adjustment") if commands
-                else self.env._("easyCheckout order %s", self.name),
-                'quantity': 1,
-                # A gross amount, also for net prices: VAT included.
-                'price_unit': difference,
-                'tax_ids': [Command.set(self._easycheckout_tax(order_rate).ids)],
-            }))
+        if not commands:
+            commands.append(self._easycheckout_adjustment_line(
+                difference, order_rate, self.env._("easyCheckout order %s", self.name),
+            ))
+        elif not float_is_zero(difference, precision_rounding=currency.rounding):
+            commands += self._easycheckout_adjustment_lines(difference, gross_by_rate, order_rate)
         return commands
+
+    def _easycheckout_adjustment_lines(self, difference, gross_by_rate, order_rate):
+        """ Share a gross adjustment among the VAT rates in proportion to their gross amounts. """
+        self.ensure_one()
+        currency = self.currency_id
+        shares = {rate: gross for rate, gross in gross_by_rate.items()
+                  if float_compare(gross, 0.0, precision_rounding=currency.rounding) > 0}
+        name = self.env._("Discount / adjustment")
+        if len(shares) < 2:
+            rate = next(iter(shares), order_rate)
+            return [self._easycheckout_adjustment_line(difference, rate, name)]
+        total = sum(shares.values())
+        # The largest part takes the rounding, so the parts add up to the difference.
+        rates = sorted(shares, key=lambda rate: (shares[rate], rate))
+        parts = {
+            rate: float_round(difference * shares[rate] / total, precision_rounding=currency.rounding)
+            for rate in rates[:-1]
+        }
+        parts[rates[-1]] = float_round(
+            difference - sum(parts.values()), precision_rounding=currency.rounding
+        )
+        return [
+            self._easycheckout_adjustment_line(
+                parts[rate], rate, self.env._("%(name)s (VAT %(rate)s%%)", name=name, rate=f"{rate:g}"),
+            )
+            for rate in sorted(parts, reverse=True)
+            if not float_is_zero(parts[rate], precision_rounding=currency.rounding)
+        ]
+
+    def _easycheckout_adjustment_line(self, amount, rate, name):
+        self.ensure_one()
+        return Command.create({
+            'product_id': self.company_id.easycheckout_sale_product_id.id,
+            'name': name,
+            'quantity': 1,
+            # A gross amount, also for net prices: VAT included.
+            'price_unit': amount,
+            'tax_ids': [Command.set(self._easycheckout_tax(rate).ids)],
+        })
 
     def _easycheckout_vat_inclusive(self):
         """ Return whether the item prices of the order include VAT.
@@ -256,11 +300,14 @@ class EasyCheckoutOrder(models.Model):
         return not self.checkout_id or self.checkout_id.vat_inclusive
 
     def _easycheckout_order_vat_rate(self, data):
-        """ Return the VAT rate of an order: the one of its checkout, else derived from its VAT. """
+        """ Return the main VAT rate of an order: the one of its checkout, else derived from its VAT.
+
+        It applies to items without a rate of their own and to adjustments without items.
+        """
         self.ensure_one()
-        lines = self.checkout_id.line_ids
-        if lines:
-            return lines[0].vat_rate
+        if self.checkout_id.line_ids:
+            # Not the rate of the first product: a voucher without VAT listed first made it 0.
+            return self.checkout_id._easycheckout_main_vat_rate()
         vat = data.get('vat_amount') or 0.0
         total = data.get('total') or 0.0
         if not vat or total <= vat:
