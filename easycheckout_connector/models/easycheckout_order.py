@@ -419,7 +419,6 @@ class EasyCheckoutOrder(models.Model):
         if float_compare(delta, 0.0, precision_rounding=currency.rounding) <= 0:
             return
         delta = min(delta, self.amount_total - self.amount_refunded)
-        invoice_line = self.invoice_id.invoice_line_ids[:1]
         credit_note = self.env['account.move'].with_company(self.company_id).create({
             'move_type': 'out_refund',
             'partner_id': self.partner_id.id,
@@ -428,16 +427,7 @@ class EasyCheckoutOrder(models.Model):
             'ref': self.env._("Refund %s", self.name),
             'invoice_origin': f"easyCheckout {self.name}",
             'reversed_entry_id': self.invoice_id.id,
-            'invoice_line_ids': [Command.create({
-                'product_id': invoice_line.product_id.id,
-                'name': self.env._("Refund of order %s", self.name),
-                'quantity': 1,
-                # The refunded amount is gross: VAT included, whatever the invoice used.
-                'price_unit': delta,
-                'tax_ids': [Command.set(
-                    self._easycheckout_tax(invoice_line.tax_ids[:1].amount).ids
-                )],
-            })],
+            'invoice_line_ids': self._easycheckout_refund_lines(delta),
         })
         credit_note.action_post()
         self._easycheckout_register_payment(credit_note)
@@ -449,6 +439,67 @@ class EasyCheckoutOrder(models.Model):
                 refunded, self.amount_total, precision_rounding=currency.rounding
             ) >= 0 else 'partially_refunded',
         })
+
+    def _easycheckout_refund_lines(self, amount):
+        """ Build the credit note lines of a refund of `amount`, VAT included.
+
+        easyCheckout refunds an amount, not items. A full refund mirrors the invoice; otherwise
+        the amount is shared among the VAT rates of the invoice in proportion to what is not
+        refunded yet per rate, so the last refund leaves nothing over on any rate. The largest
+        part takes the rounding.
+        """
+        self.ensure_one()
+        currency = self.currency_id
+        invoice_lines = self.invoice_id.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        if not self.credit_note_ids and float_compare(
+            amount, self.amount_total, precision_rounding=currency.rounding
+        ) >= 0:
+            return [Command.create({
+                'product_id': line.product_id.id,
+                'name': line.name,
+                'quantity': line.quantity,
+                'price_unit': line.price_unit,
+                'tax_ids': [Command.set(line.tax_ids.ids)],
+            }) for line in invoice_lines]
+
+        def rate_of(line):
+            return line.tax_ids[:1].amount or 0.0
+
+        open_by_rate, product_by_rate = {}, {}
+        for line in invoice_lines:
+            rate = rate_of(line)
+            open_by_rate[rate] = open_by_rate.get(rate, 0.0) + line.price_total
+            product_by_rate.setdefault(rate, line.product_id)
+        refunded_lines = self.credit_note_ids.invoice_line_ids.filtered(
+            lambda l: l.display_type == 'product'
+        )
+        for line in refunded_lines:
+            rate = rate_of(line)
+            open_by_rate[rate] = open_by_rate.get(rate, 0.0) - line.price_total
+        shares = {rate: value for rate, value in open_by_rate.items()
+                  if float_compare(value, 0.0, precision_rounding=currency.rounding) > 0}
+        if not shares:
+            # Nothing left per rate (e.g. rounding): the main rate of the order takes it.
+            shares = {self._easycheckout_order_vat_rate({}): 1.0}
+        total = sum(shares.values())
+        rates = sorted(shares, key=lambda rate: (shares[rate], rate))
+        parts = {
+            rate: float_round(amount * shares[rate] / total, precision_rounding=currency.rounding)
+            for rate in rates[:-1]
+        }
+        parts[rates[-1]] = float_round(amount - sum(parts.values()), precision_rounding=currency.rounding)
+        name = self.env._("Refund of order %s", self.name)
+        return [Command.create({
+            'product_id': (product_by_rate.get(rate) or self.company_id.easycheckout_sale_product_id).id,
+            'name': name if len(parts) == 1 else self.env._(
+                "%(name)s (VAT %(rate)s%%)", name=name, rate=f"{rate:g}",
+            ),
+            'quantity': 1,
+            # The refunded amount is gross: VAT included, whatever the invoice used.
+            'price_unit': parts[rate],
+            'tax_ids': [Command.set(self._easycheckout_tax(rate).ids)],
+        }) for rate in sorted(parts, reverse=True)
+            if not float_is_zero(parts[rate], precision_rounding=currency.rounding)]
 
     # === CRON === #
 
