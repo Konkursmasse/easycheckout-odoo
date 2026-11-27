@@ -68,6 +68,7 @@ class EasyCheckoutCheckout(models.Model):
     qr_payment_enabled = fields.Boolean(
         string="QR Bill", help="Customers get a Swiss QR bill. Confirm the payment on the order."
     )
+    qr_payment_available = fields.Boolean(related='company_id.easycheckout_qr_available')
 
     vat_inclusive = fields.Boolean(
         string="Prices Include VAT", default=True,
@@ -318,6 +319,11 @@ class EasyCheckoutCheckout(models.Model):
         methods = self._easycheckout_payment_methods()
         if not methods and not (self.bank_transfer_enabled or self.qr_payment_enabled):
             raise UserError(self.env._("Choose at least one payment method."))
+        if self.qr_payment_enabled and not self.company_id.easycheckout_qr_available:
+            raise UserError(self.env._(
+                "The QR bill needs a Swiss or Liechtenstein IBAN. Enter it in the easyCheckout "
+                "dashboard or turn the QR bill off."
+            ))
         rates = self.line_ids.mapped('vat_rate')
         design = dict(self.design_extra or {})
         for key, field in const.DESIGN_FIELDS.items():

@@ -16,6 +16,7 @@ access_easycheckout_license_wizard_user,easycheckout.license.wizard,easycheckout
 access_easycheckout_refund_wizard_manager,easycheckout.refund.wizard,easycheckout.refund.wizard,account.group_account_manager,cru,
 access_easycheckout_account_settings_manager,easycheckout.account.settings,easycheckout.account.settings,account.group_account_manager,cru,
 access_easycheckout_account_settings_mail_manager,easycheckout.account.settings.mail,easycheckout.account.settings.mail,account.group_account_manager,cru,
+access_easycheckout_account_settings_label_manager,easycheckout.account.settings.label,easycheckout.account.settings.label,account.group_account_manager,cru,
 access_easycheckout_account_settings_dns_manager,easycheckout.account.settings.dns,easycheckout.account.settings.dns,account.group_account_manager,crud,
 easycheckout_checkout_comp_rule,easyCheckout checkout multi-company,easycheckout.checkout,,crud,"[('company_id', 'in', company_ids)]"
 easycheckout_checkout_line_comp_rule,easyCheckout checkout product multi-company,easycheckout.checkout.line,,crud,"[('company_id', 'in', company_ids)]"
