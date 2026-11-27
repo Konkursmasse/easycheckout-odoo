@@ -117,7 +117,11 @@
                                 </group>
                                 <group string="Without Card">
                                     <field name="bank_transfer_enabled"/>
-                                    <field name="qr_payment_enabled"/>
+                                    <field name="qr_payment_available" invisible="1"/>
+                                    <field name="qr_payment_enabled"
+                                           readonly="not qr_payment_available and not qr_payment_enabled"/>
+                                    <div class="text-muted" colspan="2" invisible="qr_payment_available">
+                                        Only with a Swiss or Liechtenstein IBAN.</div>
                                 </group>
                                 <group string="After Payment">
                                     <field name="success_url" widget="url"/>

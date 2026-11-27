@@ -1,0 +1,2621 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* easycheckout_connector
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261123\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 10:48+0000\n"
+"PO-Revision-Date: 2026-11-27 10:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/res_company.py:0
+msgid ""
+"%(currency)s has no exchange rate in %(company)s. Add one, or turn on the automatic currency rates in the accounting settings, then book again."
+msgstr "%(currency)s hat in %(company)s keinen Wechselkurs. Erfassen Sie einen Kurs oder schalten Sie die automatischen Wechselkurse in den Buchhaltungseinstellungen ein und buchen Sie dann erneut."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+msgid "%(label)s: at most %(max)s characters."
+msgstr "%(label)s: höchstens %(max)s Zeichen."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "%(name)s (VAT %(rate)s%%)"
+msgstr "%(name)s (MwSt. %(rate)s%%)"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "%s%% excl. (easyCheckout)"
+msgstr ""
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "%s%% incl. (easyCheckout)"
+msgstr ""
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+msgid "%s: enter both a subject and a text, or leave both empty."
+msgstr "%s: Geben Sie Betreff und Text ein oder lassen Sie beide leer."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid ""
+"<span invisible=\"not has_logo\">A logo is set on easyCheckout.\n"
+"                                        Upload a new one to replace it.</span>\n"
+"                                    <span invisible=\"has_logo\">No logo yet.</span>"
+msgstr "<span invisible=\"not has_logo\">Auf easyCheckout ist ein Logo hinterlegt.\n                                        Laden Sie ein neues hoch, um es zu ersetzen.</span>\n                                    <span invisible=\"has_logo\">Noch kein Logo.</span>"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__design_primary_color
+msgid "Accent Color"
+msgstr "Akzentfarbe"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__account_email
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Account"
+msgstr "Konto"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+#: model:ir.actions.act_window,name:easycheckout_connector.action_easycheckout_account_settings
+#: model:ir.ui.menu,name:easycheckout_connector.menu_easycheckout_account_settings
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Account Settings"
+msgstr "Kontoeinstellungen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Accounting"
+msgstr "Buchhaltung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_verified
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__active
+msgid "Active"
+msgstr "Aktiv"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_license_wizard_view_form
+msgid "Add"
+msgstr "Hinzufügen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Add Checkout Domain"
+msgstr "Checkout-Domain hinzufügen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Add E-mail Domain"
+msgstr "E-Mail-Domain hinzufügen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "Add Keys"
+msgstr "Schlüssel hinzufügen"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout_line.py:0
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_license_wizard_view_form
+msgid "Add License Keys"
+msgstr "Lizenzschlüssel hinzufügen"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_license_wizard
+msgid "Add easyCheckout License Keys"
+msgstr "easyCheckout-Lizenzschlüssel hinzufügen"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout_line.py:0
+msgid "Add options first, e.g. a group Size with S, M and L."
+msgstr "Legen Sie zuerst Optionen an, z. B. eine Gruppe Grösse mit S, M und L."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Address"
+msgstr "Adresse"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__admitted
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_ticket_view_list
+msgid "Admitted"
+msgstr "Eingelassen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "After Payment"
+msgstr "Nach der Zahlung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__amount
+msgid "Amount"
+msgstr "Betrag"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__amount_refundable
+msgid "Amount Refundable"
+msgstr "Erstattbarer Betrag"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_apple_pay
+msgid "Apple Pay"
+msgstr "Apple Pay"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_search
+msgid "Archived"
+msgstr "Archiviert"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__arrival_date
+msgid "Arrival"
+msgstr "Eintritt"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_order__vat_basis
+msgid ""
+"As easyCheckout recorded it with the order. Empty for older orders: the setting of the checkout applies then."
+msgstr "So, wie easyCheckout es mit der Bestellung gespeichert hat. Leer bei älteren Bestellungen: Dann gilt die Einstellung des Checkouts."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__license_assigned
+msgid "Assigned License Keys"
+msgstr "Zugewiesene Lizenzschlüssel"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__is_active
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__is_active
+msgid "Available"
+msgstr "Verfügbar"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__status__pending_transfer
+msgid "Awaiting Bank Transfer"
+msgstr "Wartet auf Überweisung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__status__pending_qr
+msgid "Awaiting QR Bill Payment"
+msgstr "Wartet auf Zahlung per QR-Rechnung"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Back to Settings"
+msgstr "Zurück zu den Einstellungen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__design_background_color
+msgid "Background Color"
+msgstr "Hintergrundfarbe"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_bancontact
+msgid "Bancontact"
+msgstr "Bancontact"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Bank Account"
+msgstr "Bankkonto"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__bank_transfer_enabled
+msgid "Bank Transfer (Prepayment)"
+msgstr "Überweisung (Vorauskasse)"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__body
+msgid "Body"
+msgstr "Text"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_payout_view_form
+msgid "Book Again"
+msgstr "Erneut buchen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__import_from
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Book Sales From"
+msgstr "Verkäufe buchen ab"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_inherit_whitelabel
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Book in the easyCheckout Dashboard"
+msgstr "Im easyCheckout-Dashboard buchen"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "Book the White Label add-on in the easyCheckout dashboard."
+msgstr "Buchen Sie das White-Label-Add-on im easyCheckout-Dashboard."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__state__booked
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_payout__state__booked
+msgid "Booked"
+msgstr "Gebucht"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__line_count
+msgid "Bookings"
+msgstr "Buchungen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__design_button_color
+msgid "Button Color"
+msgstr "Schaltflächenfarbe"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__design_button_text_color
+msgid "Button Text Color"
+msgstr "Textfarbe der Schaltfläche"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__github_repo
+msgid ""
+"Buyers get access to this repository (owner/name). Connect GitHub in easyCheckout first."
+msgstr "Käufer erhalten Zugriff auf dieses Repository (Besitzer/Name). Verbinden Sie zuerst GitHub in easyCheckout."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_connect_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_license_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_refund_wizard_view_form
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__cancel_url
+msgid "Cancel Page"
+msgstr "Abbruchseite"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_card
+msgid "Card"
+msgstr "Karte"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__category_ids
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Categories"
+msgstr "Kategorien"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__category_id
+msgid "Category"
+msgstr "Kategorie"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Changes made in Odoo since the last save are replaced. Continue?"
+msgstr "Änderungen, die seit dem letzten Speichern in Odoo gemacht wurden, werden ersetzt. Fortfahren?"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__recurring_interval
+msgid ""
+"Charge the customer again every month or year. Empty for a one-time purchase."
+msgstr "Den Kunden jeden Monat oder jedes Jahr erneut belasten. Leer für einen einmaligen Kauf."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Check DNS"
+msgstr "DNS prüfen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout_custom_field__field_type__checkbox
+msgid "Checkboxes"
+msgstr "Kontrollkästchen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__checkout_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__checkout_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__checkout_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__checkout_id
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_account_settings_dns__kind__checkout
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_search
+msgid "Checkout"
+msgstr "Checkout"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_current_domain
+msgid "Checkout Domain"
+msgstr "Checkout-Domain"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__url
+msgid "Checkout Link"
+msgstr "Checkout-Link"
+
+#. module: easycheckout_connector
+#: model:ir.actions.act_window,name:easycheckout_connector.action_easycheckout_checkout
+#: model:ir.ui.menu,name:easycheckout_connector.menu_easycheckout_checkouts
+msgid "Checkouts"
+msgstr "Checkouts"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__name
+msgid "Choice"
+msgstr "Auswahl"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__choices
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__option_ids
+msgid "Choices"
+msgstr "Auswahlmöglichkeiten"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout.py:0
+msgid "Choose at least one payment method."
+msgstr "Wählen Sie mindestens eine Zahlungsart."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid ""
+"Choose the fee account in the easyCheckout settings, then book the payout again."
+msgstr "Wählen Sie das Gebührenkonto in den easyCheckout-Einstellungen und buchen Sie die Auszahlung dann erneut."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__city
+msgid "City"
+msgstr "Ort"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Clearing Journal"
+msgstr "Verrechnungsjournal"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_res_company__easycheckout_journal_id
+#: model:ir.model.fields,help:easycheckout_connector.field_res_config_settings__easycheckout_journal_id
+msgid ""
+"Clearing journal: customer payments arrive here, payouts leave it to the bank."
+msgstr "Verrechnungsjournal: Kundenzahlungen gehen hier ein, Auszahlungen gehen von hier an die Bank."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Close"
+msgstr "Schliessen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__code
+msgid "Code"
+msgstr "Code"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__option_ids
+msgid "Combination"
+msgstr "Kombination"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_res_company
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__company_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__company_id
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Company"
+msgstr "Firma"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__company_name
+msgid "Company Name"
+msgstr "Firmenname"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_res_config_settings
+msgid "Config Settings"
+msgstr "Konfigurationseinstellungen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_connect_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Connect"
+msgstr "Verbinden"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout.py:0
+#: code:addons/easycheckout_connector/models/res_company.py:0
+msgid "Connect Odoo with easyCheckout first."
+msgstr "Verbinden Sie Odoo zuerst mit easyCheckout."
+
+#. module: easycheckout_connector
+#: model:ir.actions.act_window,name:easycheckout_connector.action_easycheckout_connect
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_connect
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_connect_view_form
+msgid "Connect easyCheckout"
+msgstr "easyCheckout verbinden"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__partner_id
+msgid "Contact"
+msgstr "Kontakt"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__design_border_radius
+msgid "Corner Radius (px)"
+msgstr "Eckenradius (px)"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/res_company.py:0
+msgid "Could not reach easyCheckout. Please try again later."
+msgstr "easyCheckout ist nicht erreichbar. Bitte versuchen Sie es später erneut."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__account_country_id
+msgid "Country"
+msgstr "Land"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "Create Variants"
+msgstr "Varianten erstellen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.actions.act_window,help:easycheckout_connector.action_easycheckout_checkout
+msgid "Create your first checkout"
+msgstr "Erstellen Sie Ihren ersten Checkout"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__create_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__create_uid
+msgid "Created by"
+msgstr "Erstellt von"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__create_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__create_date
+msgid "Created on"
+msgstr "Erstellt am"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__credit_note_ids
+msgid "Credit Notes"
+msgstr "Gutschriften"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__account_currency_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__currency_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__currency_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__currency_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__currency_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__currency_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__currency_id
+msgid "Currency"
+msgstr "Währung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__currency_name
+msgid "Currency Code"
+msgstr "Währungscode"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__currency_name
+msgid "Currency Code (ISO 4217)"
+msgstr "Währungscode (ISO 4217)"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__currency_rate_missing
+msgid "Currency Rate Missing"
+msgstr "Wechselkurs fehlt"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__customer_name
+msgid "Customer"
+msgstr "Kunde"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__customer_email
+msgid "Customer E-mail"
+msgstr "E-Mail des Kunden"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Customer payments arrive here; payouts move them to the bank."
+msgstr "Kundenzahlungen gehen hier ein; Auszahlungen bringen sie auf die Bank."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__is_published
+msgid "Customers can open and pay the checkout page."
+msgstr "Kunden können die Checkout-Seite öffnen und bezahlen."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_category__single_product
+msgid "Customers choose one product of this category."
+msgstr "Kunden wählen ein Produkt dieser Kategorie."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__qr_payment_enabled
+msgid "Customers get a Swiss QR bill. Confirm the payment on the order."
+msgstr "Kunden erhalten eine Schweizer QR-Rechnung. Bestätigen Sie die Zahlung auf der Bestellung."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_category__allow_quantity
+msgid "Customers may order more than one piece."
+msgstr "Kunden dürfen mehr als ein Stück bestellen."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__bank_transfer_enabled
+msgid ""
+"Customers order and pay to your bank account afterwards. Confirm the payment on the order."
+msgstr "Kunden bestellen und zahlen danach auf Ihr Bankkonto. Bestätigen Sie die Zahlung auf der Bestellung."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_record_ids
+msgid "DNS Records for E-mails"
+msgstr "DNS-Einträge für E-Mails"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_record_ids
+msgid "DNS Records for the Checkout"
+msgstr "DNS-Einträge für den Checkout"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_sale_product_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_config_settings__easycheckout_sale_product_id
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Default Sale Product"
+msgstr "Standard-Verkaufsprodukt"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__delivery_enabled
+msgid "Delivery"
+msgstr "Lieferung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__delivery_fee
+msgid "Delivery Fee"
+msgstr "Liefergebühr"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__delivery_price
+msgid "Delivery Price"
+msgstr "Lieferpreis"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__delivery_fee
+msgid "Delivery fee per piece."
+msgstr "Liefergebühr pro Stück."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__description
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__description
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__description
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Description"
+msgstr "Beschreibung"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Design"
+msgstr "Design"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__design_extra
+msgid "Design Extra"
+msgstr "Weitere Designangaben"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout__product_type__digital
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout_line__product_type__digital
+msgid "Digital / Service"
+msgstr "Digital / Dienstleistung"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "Digital Delivery"
+msgstr "Digitale Lieferung"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Disconnect"
+msgstr "Trennen"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "Discount / adjustment"
+msgstr "Rabatt / Ausgleich"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__display_name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Anzeigename"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid ""
+"Domain added. Enter the DNS records below at your domain provider, then check it."
+msgstr "Domain hinzugefügt. Tragen Sie die DNS-Einträge unten bei Ihrem Domainanbieter ein und prüfen Sie sie dann."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__label
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_account_settings_dns__kind__mail
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "E-mail"
+msgstr "E-Mail"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_current_domain
+msgid "E-mail Domain"
+msgstr "E-Mail-Domain"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__mail_ids
+msgid "E-mail Templates"
+msgstr "E-Mail-Vorlagen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "E-mails"
+msgstr "E-Mails"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_eps
+msgid "EPS"
+msgstr "EPS"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_license_wizard_view_form
+msgid ""
+"Each buyer of the product gets one key by email. Generate keys, paste your\n"
+"                    own, or both."
+msgstr "Jeder Käufer des Produkts erhält einen Schlüssel per E-Mail. Erzeugen Sie Schlüssel, fügen Sie Ihre\n                    eigenen ein oder beides."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_config_settings__easycheckout_is_connected
+msgid "Easycheckout Is Connected"
+msgstr "easyCheckout ist verbunden"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__email
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__email
+msgid "Email"
+msgstr "E-Mail"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_order__paid_at
+msgid "Empty while the order waits for the payment."
+msgstr "Leer, solange die Bestellung auf die Zahlung wartet."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_account_settings__invoice_footer
+msgid "Empty: no footer (the standard of easyCheckout)."
+msgstr "Leer: keine Fusszeile (Standard von easyCheckout)."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_account_settings_mail__subject
+msgid "Empty: the standard e-mail of easyCheckout."
+msgstr "Leer: die Standard-E-Mail von easyCheckout."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_account_settings_label__text
+msgid "Empty: the standard text."
+msgstr "Leer: der Standardtext."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_refund_wizard.py:0
+msgid "Enter an amount up to %s."
+msgstr "Geben Sie einen Betrag bis %s ein."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_license_wizard.py:0
+msgid "Enter how many keys to generate, or your own keys."
+msgstr "Geben Sie ein, wie viele Schlüssel erzeugt werden sollen, oder Ihre eigenen Schlüssel."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "Enter the checkout domain, e.g. shop.muster.ch."
+msgstr "Geben Sie die Checkout-Domain ein, z. B. shop.muster.ch."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "Enter the e-mail domain, e.g. muster.ch."
+msgstr "Geben Sie die E-Mail-Domain ein, z. B. muster.ch."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_connect.py:0
+msgid ""
+"Enter the password of your easyCheckout account (again after a failed attempt)."
+msgstr "Geben Sie das Passwort Ihres easyCheckout-Kontos ein (nach einem Fehlversuch erneut)."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Enter these records at the provider of your domain."
+msgstr "Tragen Sie diese Einträge beim Anbieter Ihrer Domain ein."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__error_message
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__error_message
+msgid "Error Message"
+msgstr "Fehlermeldung"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Europe"
+msgstr "Europa"
+
+#. module: easycheckout_connector
+#: model_terms:ir.actions.act_window,help:easycheckout_connector.action_easycheckout_payout
+msgid ""
+"Every transfer of easyCheckout to your bank is booked here with its fees, ready to\n"
+"                be matched with the bank statement."
+msgstr "Jede Überweisung von easyCheckout auf Ihre Bank wird hier mit ihren Gebühren gebucht, bereit\n                für den Abgleich mit dem Kontoauszug."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Expense account for payment and platform fees."
+msgstr "Aufwandkonto für Zahlungs- und Plattformgebühren."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_res_company__easycheckout_fee_account_id
+#: model:ir.model.fields,help:easycheckout_connector.field_res_config_settings__easycheckout_fee_account_id
+msgid "Expense account for the payment and platform fees of easyCheckout."
+msgstr "Aufwandkonto für die Zahlungs- und Plattformgebühren von easyCheckout."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__price_modifier
+msgid "Extra Charge"
+msgstr "Aufpreis"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_fee_account_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_config_settings__easycheckout_fee_account_id
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Fee Account"
+msgstr "Gebührenkonto"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__amount_fee
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_payout_view_list
+msgid "Fees"
+msgstr "Gebühren"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__label
+msgid "Field"
+msgstr "Feld"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout__product_type__food
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout_line__product_type__food
+msgid "Food"
+msgstr "Essen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid ""
+"For your safety the IBAN can\n"
+"                                    only be changed in the easyCheckout dashboard."
+msgstr "Zu Ihrer Sicherheit lässt sich die IBAN\n                                    nur im easyCheckout-Dashboard ändern."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__license_available
+msgid "Free License Keys"
+msgstr "Freie Lizenzschlüssel"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__count
+msgid "Generate"
+msgstr "Erzeugen"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_license_wizard.py:0
+msgid "Generate between 1 and 5000 keys at a time."
+msgstr "Erzeugen Sie 1 bis 5000 Schlüssel auf einmal."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_giropay
+msgid "Giropay"
+msgstr "Giropay"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "GitHub"
+msgstr "GitHub"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__github_repo
+msgid "GitHub Repository"
+msgstr "GitHub-Repository"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_google_pay
+msgid "Google Pay"
+msgstr "Google Pay"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__group_id
+msgid "Group"
+msgstr "Gruppe"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__guest_name
+msgid "Guest"
+msgstr "Gast"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_account_settings_mail__body
+msgid "HTML or plain text. Empty: the standard e-mail of easyCheckout."
+msgstr "HTML oder reiner Text. Leer: die Standard-E-Mail von easyCheckout."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__has_logo
+msgid "Has Logo"
+msgstr "Hat Logo"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Heading above the products"
+msgstr "Überschrift über den Produkten"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__products_title
+msgid "Heading above the products on the checkout page."
+msgstr "Überschrift über den Produkten auf der Checkout-Seite."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_inherit_whitelabel
+msgid ""
+"Hide the easyCheckout branding, send the e-mails\n"
+"                            from your own domain and show the checkout under your own domain."
+msgstr "Blenden Sie das easyCheckout-Branding aus, versenden Sie die E-Mails\n                            von Ihrer eigenen Domain und zeigen Sie den Checkout unter Ihrer eigenen Domain."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__host
+msgid "Host"
+msgstr "Host"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__max_total
+msgid "How many can be sold in total. 0: no limit."
+msgstr "Wie viele insgesamt verkauft werden können. 0: keine Begrenzung."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__max_per_customer
+msgid "How often one customer (by email) may buy it. 0: no limit."
+msgstr "Wie oft ein Kunde (nach E-Mail) es kaufen darf. 0: keine Begrenzung."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__iban
+msgid "IBAN"
+msgstr "IBAN"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__image
+msgid "Image"
+msgstr "Bild"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_import_from
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_config_settings__easycheckout_import_from
+msgid "Import Sales From"
+msgstr "Verkäufe importieren ab"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__inventory_count
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__inventory_count
+msgid "In Stock"
+msgstr "An Lager"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__custom_field_ids
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "Info Fields"
+msgstr "Infofelder"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__invoice_id
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Invoice"
+msgstr "Rechnung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__invoice_closing
+msgid "Invoice Closing Text"
+msgstr "Schlusstext der Rechnung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__invoice_footer
+msgid "Invoice Footer"
+msgstr "Fusszeile der Rechnung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__invoice_intro
+msgid "Invoice Introduction"
+msgstr "Einleitung der Rechnung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__invoice_label_ids
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Invoice Labels"
+msgstr "Beschriftungen der Rechnung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__invoice_labels_available
+msgid "Invoice Labels Available"
+msgstr "Rechnungsbeschriftungen verfügbar"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+msgid "Invoice footer: at most %s characters."
+msgstr "Fusszeile der Rechnung: höchstens %s Zeichen."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Invoice lines of items without an Odoo product use it."
+msgstr "Rechnungszeilen von Positionen ohne Odoo-Produkt verwenden es."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__vat_basis
+msgid "Item Prices"
+msgstr "Positionspreise"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__move_id
+msgid "Journal Entry"
+msgstr "Buchungssatz"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__key
+msgid "Key"
+msgstr "Schlüssel"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__kind
+msgid "Kind"
+msgstr "Art"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__product_type
+msgid "Kind of Checkout"
+msgstr "Art des Checkouts"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_klarna
+msgid "Klarna"
+msgstr "Klarna"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__write_uid
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__write_uid
+msgid "Last Updated by"
+msgstr "Zuletzt aktualisiert von"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__write_date
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__write_date
+msgid "Last Updated on"
+msgstr "Zuletzt aktualisiert am"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid ""
+"Leave subject and text empty to send the standard\n"
+"                            e-mail of easyCheckout. The text may be HTML or plain text."
+msgstr "Lassen Sie Betreff und Text leer, um die Standard-E-Mail\n                            von easyCheckout zu senden. Der Text kann HTML oder reiner Text sein."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "License Keys"
+msgstr "Lizenzschlüssel"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__max_per_customer
+msgid "Limit per Customer"
+msgstr "Limite pro Kunde"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__line_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__line_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__line_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__line_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__line_id
+msgid "Line"
+msgstr "Zeile"
+
+#. module: easycheckout_connector
+#: model:ir.actions.server,name:easycheckout_connector.action_easycheckout_checkout_import
+msgid "Load Checkouts from easyCheckout"
+msgstr "Checkouts von easyCheckout laden"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__loaded
+msgid "Loaded"
+msgstr "Geladen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__loaded_body
+msgid "Loaded Body"
+msgstr "Geladener Text"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__loaded_subject
+msgid "Loaded Subject"
+msgstr "Geladener Betreff"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__loaded_text
+msgid "Loaded Text"
+msgstr "Geladener Text"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Logo"
+msgstr "Logo"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__design_logo_url
+msgid "Logo URL"
+msgstr "Logo-URL"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__mail_type
+msgid "Mail Type"
+msgstr "E-Mail-Art"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_form
+msgid "Mark as Paid"
+msgstr "Als bezahlt markieren"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__max_length
+msgid "Max Length"
+msgstr "Maximale Länge"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_search
+msgid "Month"
+msgstr "Monat"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout_line__recurring_interval__month
+msgid "Monthly"
+msgstr "Monatlich"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_account_settings__wl_mail_from_email
+msgid "Must be an address of your e-mail domain, e.g. shop@muster.ch"
+msgstr "Muss eine Adresse Ihrer E-Mail-Domain sein, z. B. shop@muster.ch"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__name
+msgid "Name"
+msgstr "Name"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_domain
+msgid "New Checkout Domain"
+msgstr "Neue Checkout-Domain"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_domain
+msgid "New E-mail Domain"
+msgstr "Neue E-Mail-Domain"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__logo
+msgid "New Logo"
+msgstr "Neues Logo"
+
+#. module: easycheckout_connector
+#: model_terms:ir.actions.act_window,help:easycheckout_connector.action_easycheckout_order
+msgid "No orders yet"
+msgstr "Noch keine Bestellungen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.actions.act_window,help:easycheckout_connector.action_easycheckout_payout
+msgid "No payouts yet"
+msgstr "Noch keine Auszahlungen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_ticket_view_search
+msgid "Not Admitted"
+msgstr "Nicht eingelassen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__state__error
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_payout__state__error
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_search
+msgid "Not Booked"
+msgstr "Nicht gebucht"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_search
+msgid "Not Paid Out"
+msgstr "Nicht ausbezahlt"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "Not active yet. DNS changes can take a few hours."
+msgstr "Noch nicht aktiv. DNS-Änderungen können einige Stunden dauern."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "Not verified yet. DNS changes can take a few hours."
+msgstr "Noch nicht verifiziert. DNS-Änderungen können einige Stunden dauern."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__valid
+msgid "OK"
+msgstr "OK"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__product_id
+msgid "Odoo Product"
+msgstr "Odoo-Produkt"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_connect.py:0
+msgid "Odoo is connected with easyCheckout."
+msgstr "Odoo ist mit easyCheckout verbunden."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Odoo stops booking easyCheckout sales. Continue?"
+msgstr "Odoo bucht keine easyCheckout-Verkäufe mehr. Fortfahren?"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Offline"
+msgstr "Vor Ort"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Older orders and payouts stay out of the accounting."
+msgstr "Ältere Bestellungen und Auszahlungen bleiben ausserhalb der Buchhaltung."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__vat_inclusive
+msgid ""
+"On: the product prices are what the customer pays. Off: the VAT is added on top of the prices at checkout."
+msgstr "Ein: Die Produktpreise sind, was der Kunde bezahlt. Aus: Die MwSt. wird im Checkout zu den Preisen addiert."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "One choice per line"
+msgstr "Eine Auswahl pro Zeile"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_custom_field__choices
+msgid "One choice per line, for checkboxes."
+msgstr "Eine Auswahl pro Zeile, für Kontrollkästchen."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_license_wizard_view_form
+msgid "One key per line"
+msgstr "Ein Schlüssel pro Zeile"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_license_wizard__codes
+msgid "One key per line. They are added as well as generated keys."
+msgstr "Ein Schlüssel pro Zeile. Sie werden zusätzlich zu den erzeugten Schlüsseln hinzugefügt."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout__category_selection__single
+msgid "One product"
+msgstr "Ein Produkt"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "One variant per combination, for stock and SKU."
+msgstr "Eine Variante pro Kombination, für Lager und Artikelnummer."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__is_published
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_search
+msgid "Online"
+msgstr "Online"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__single_product
+msgid "Only One Product"
+msgstr "Nur ein Produkt"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "Only accounting managers can change these settings."
+msgstr "Nur Buchhaltungsmanager können diese Einstellungen ändern."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__pay_twint
+msgid "Only in Swiss francs."
+msgstr "Nur in Schweizer Franken."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Only with a Swiss or Liechtenstein IBAN."
+msgstr "Nur mit einer Schweizer oder Liechtensteiner IBAN."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Open Checkout"
+msgstr "Checkout öffnen"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "Open the settings in the company they belong to."
+msgstr "Öffnen Sie die Einstellungen in der Firma, zu der sie gehören."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__product_id
+msgid "Optional. Price, tax and income account come from this product."
+msgstr "Optional. Preis, Steuer und Ertragskonto kommen von diesem Produkt."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__option_group_ids
+msgid "Options"
+msgstr "Optionen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "Options & Variants"
+msgstr "Optionen & Varianten"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__name
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__order_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__order_number
+msgid "Order"
+msgstr "Bestellung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__order_count
+msgid "Order Count"
+msgstr "Anzahl Bestellungen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__ordered_at
+msgid "Ordered On"
+msgstr "Bestellt am"
+
+#. module: easycheckout_connector
+#: model:ir.actions.act_window,name:easycheckout_connector.action_easycheckout_order
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__order_ids
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__order_ids
+#: model:ir.ui.menu,name:easycheckout_connector.menu_easycheckout_orders
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_list
+msgid "Orders"
+msgstr "Bestellungen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_res_company__easycheckout_import_from
+#: model:ir.model.fields,help:easycheckout_connector.field_res_config_settings__easycheckout_import_from
+msgid "Orders and payouts before this date are not booked in Odoo."
+msgstr "Bestellungen und Auszahlungen vor diesem Datum werden in Odoo nicht gebucht."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_connect__import_from
+msgid "Orders and payouts before this date stay out of the Odoo accounting."
+msgstr "Bestellungen und Auszahlungen vor diesem Datum bleiben ausserhalb der Odoo-Buchhaltung."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__delivery_price
+msgid "Other price for delivery. 0: the normal price."
+msgstr "Anderer Preis bei Lieferung. 0: der normale Preis."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__pickup_price
+msgid "Other price for pickup. 0: the normal price."
+msgstr "Anderer Preis bei Abholung. 0: der normale Preis."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Own Checkout Domain"
+msgstr "Eigene Checkout-Domain"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_inherit_whitelabel
+msgid "Own Domains"
+msgstr "Eigene Domains"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Own E-mail Domain"
+msgstr "Eigene E-Mail-Domain"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_license_wizard__codes
+msgid "Own Keys"
+msgstr "Eigene Schlüssel"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__text
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__is_custom
+msgid "Own Text"
+msgstr "Eigener Text"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__is_paid
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__status__paid
+msgid "Paid"
+msgstr "Bezahlt"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__paid_at
+msgid "Paid On"
+msgstr "Bezahlt am"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__amount
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_payout_view_list
+msgid "Paid Out"
+msgstr "Ausbezahlt"
+
+#. module: easycheckout_connector
+#: model_terms:ir.actions.act_window,help:easycheckout_connector.action_easycheckout_order
+msgid "Paid easyCheckout orders appear here with their invoice and payment."
+msgstr "Bezahlte easyCheckout-Bestellungen erscheinen hier mit Rechnung und Zahlung."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__status__partially_refunded
+msgid "Partially Refunded"
+msgstr "Teilweise erstattet"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_connect__password
+msgid "Password"
+msgstr "Passwort"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Payment"
+msgstr "Zahlung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__payment_method
+msgid "Payment Method"
+msgstr "Zahlungsart"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__payout_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__name
+msgid "Payout"
+msgstr "Auszahlung"
+
+#. module: easycheckout_connector
+#: model:ir.actions.act_window,name:easycheckout_connector.action_easycheckout_payout
+#: model:ir.ui.menu,name:easycheckout_connector.menu_easycheckout_payouts
+msgid "Payouts"
+msgstr "Auszahlungen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__phone
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__phone
+msgid "Phone"
+msgstr "Telefon"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout__product_type__physical
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout_line__product_type__physical
+msgid "Physical"
+msgstr "Physisch"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pickup_enabled
+msgid "Pickup"
+msgstr "Abholung"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Pickup & Delivery"
+msgstr "Abholung & Lieferung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__pickup_price
+msgid "Pickup Price"
+msgstr "Abholpreis"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__placeholders
+msgid "Placeholders"
+msgstr "Platzhalter"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_plan_eligible
+msgid "Plan Includes White Label"
+msgstr "Plan enthält White Label"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__price
+msgid "Price"
+msgstr "Preis"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__vat_inclusive
+msgid "Prices Include VAT"
+msgstr "Preise inkl. MwSt."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__product_type
+msgid "Product Type"
+msgstr "Produktart"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__line_ids
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Products"
+msgstr "Produkte"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__products_title
+msgid "Products Heading"
+msgstr "Überschrift der Produkte"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__category_selection
+msgid "Products per Category"
+msgstr "Produkte pro Kategorie"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__qr_payment_enabled
+msgid "QR Bill"
+msgstr "QR-Rechnung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__qr_url
+msgid "QR Code"
+msgstr "QR-Code"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__qr_iban
+msgid "QR-IBAN"
+msgstr "QR-IBAN"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__qr_payment_available
+msgid "Qr Payment Available"
+msgstr "QR-Rechnung verfügbar"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__allow_quantity
+msgid "Quantity"
+msgstr "Menge"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__name
+msgid "Question"
+msgstr "Frage"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_refund_wizard_view_form
+msgid "Refund"
+msgstr "Erstatten"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "Refund %s"
+msgstr "%s erstatten"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_refund_wizard
+msgid "Refund an easyCheckout Order"
+msgstr "Eine easyCheckout-Bestellung erstatten"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "Refund of order %s"
+msgstr "Erstattung der Bestellung %s"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__amount_refunded
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__status__refunded
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_list
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_search
+msgid "Refunded"
+msgstr "Erstattet"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_connect_view_form
+msgid "Register for free"
+msgstr "Kostenlos registrieren"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Reload from easyCheckout"
+msgstr "Von easyCheckout neu laden"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Remove Domain"
+msgstr "Domain entfernen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__remove_logo
+msgid "Remove Logo"
+msgstr "Logo entfernen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid ""
+"Remove the checkout domain? The checkout pages then show under easycheckout.io again."
+msgstr "Checkout-Domain entfernen? Die Checkout-Seiten erscheinen dann wieder unter easycheckout.io."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid ""
+"Remove the e-mail domain? E-mails then use the standard sender of easyCheckout."
+msgstr "E-Mail-Domain entfernen? E-Mails verwenden dann den Standardabsender von easyCheckout."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__required
+msgid "Required"
+msgstr "Pflichtfeld"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Reset all labels to default"
+msgstr "Alle Beschriftungen auf Standard zurücksetzen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Reset to default"
+msgstr "Auf Standard zurücksetzen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_sepa_debit
+msgid "SEPA Direct Debit"
+msgstr "SEPA-Lastschrift"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__sku
+msgid "SKU"
+msgstr "Artikelnummer"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__amount_gross
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_payout_view_list
+msgid "Sales"
+msgstr "Verkäufe"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid "Sales minus fees do not equal the paid amount."
+msgstr "Verkäufe abzüglich Gebühren ergeben nicht den ausbezahlten Betrag."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid "Sales paid out"
+msgstr "Ausbezahlte Verkäufe"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Save"
+msgstr "Speichern"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "Save Sender"
+msgstr "Absender speichern"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_license_wizard.py:0
+msgid "Save the checkout first."
+msgstr "Speichern Sie zuerst den Checkout."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__seats
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_ticket_view_list
+msgid "Seats"
+msgstr "Plätze"
+
+#. module: easycheckout_connector
+#: model_terms:ir.actions.act_window,help:easycheckout_connector.action_easycheckout_checkout
+msgid ""
+"Sell digital products, courses, tickets or subscriptions with a checkout page. Every\n"
+"                sale is booked in Odoo with invoice and payment."
+msgstr "Verkaufen Sie digitale Produkte, Kurse, Tickets oder Abos mit einer Checkout-Seite. Jeder\n                Verkauf wird in Odoo mit Rechnung und Zahlung gebucht."
+
+#. module: easycheckout_connector
+#: model:ir.module.module,summary:base.module_easycheckout_connector
+msgid ""
+"Sell with easyCheckout checkout pages and book every sale, fee and payout in Odoo."
+msgstr "Verkaufen Sie mit easyCheckout-Checkout-Seiten und buchen Sie jeden Verkauf, jede Gebühr und jede Auszahlung in Odoo."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__send_order_invoice_email
+msgid "Send Invoice with PDF"
+msgstr "Rechnung mit PDF senden"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__send_order_confirmation_email
+msgid "Send Order Confirmation"
+msgstr "Bestellbestätigung senden"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_from_email
+msgid "Sender Address"
+msgstr "Absenderadresse"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_from_name
+msgid "Sender Name"
+msgstr "Absendername"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Sending"
+msgstr "Versand"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__sequence
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__sequence
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__sequence
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__sequence
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__sequence
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option_group__sequence
+msgid "Sequence"
+msgstr "Reihenfolge"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_inherit_whitelabel
+msgid "Set Up White Label"
+msgstr "White Label einrichten"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid ""
+"Set when the account was\n"
+"                                    opened: Switzerland sells in CHF; Germany, Austria, France and\n"
+"                                    Italy in EUR."
+msgstr "Festgelegt bei der Kontoeröffnung:\n                                    Die Schweiz verkauft in CHF; Deutschland, Österreich, Frankreich und\n                                    Italien in EUR."
+
+#. module: easycheckout_connector
+#: model:ir.actions.act_window,name:easycheckout_connector.action_easycheckout_settings
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__settings_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__settings_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__settings_id
+#: model:ir.ui.menu,name:easycheckout_connector.menu_easycheckout_settings
+msgid "Settings"
+msgstr "Einstellungen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout__category_selection__multiple
+msgid "Several products"
+msgstr "Mehrere Produkte"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Shown on the checkout page"
+msgstr "Auf der Checkout-Seite angezeigt"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "Shown with the product"
+msgstr "Beim Produkt angezeigt"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Sign in once; Odoo keeps an API key, not the password."
+msgstr "Melden Sie sich einmal an; Odoo speichert einen API-Schlüssel, nicht das Passwort."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_connect_view_form
+msgid "Sign in with your easyCheckout account. No account yet?"
+msgstr "Melden Sie sich mit Ihrem easyCheckout-Konto an. Noch kein Konto?"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__slug
+msgid "Slug"
+msgstr "Kurzname (Slug)"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__amount_sold
+msgid "Sold"
+msgstr "Verkauft"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_label__default_text
+msgid "Standard Text"
+msgstr "Standardtext"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Standard text"
+msgstr "Standardtext"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__state
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_payout__state
+msgid "State"
+msgstr "Status"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__status
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_inherit_whitelabel
+msgid "Status"
+msgstr "Status"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "Stock & Limits"
+msgstr "Lager & Limiten"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__street
+msgid "Street"
+msgstr "Strasse"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__subject
+msgid "Subject"
+msgstr "Betreff"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__recurring_interval
+msgid "Subscription"
+msgstr "Abo"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__qr_payment_enabled
+msgid "Swiss QR-Bill"
+msgstr "Schweizer QR-Rechnung"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "Sync Now"
+msgstr "Jetzt synchronisieren"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_twint
+msgid "TWINT"
+msgstr "TWINT"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_mail__template_id
+msgid "Template"
+msgstr "Vorlage"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout_custom_field__field_type__text
+msgid "Text"
+msgstr "Text"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__design_text_color
+msgid "Text Color"
+msgstr "Textfarbe"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "Texts"
+msgstr "Texte"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__success_url
+msgid "Thank-You Page"
+msgstr "Dankesseite"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_order__partner_id
+msgid ""
+"The Odoo contact of the invoice, found by e-mail address when the order is booked."
+msgstr "Der Odoo-Kontakt der Rechnung, beim Buchen der Bestellung über die E-Mail-Adresse gefunden."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid ""
+"The QR bill is only possible with a Swiss or Liechtenstein\n"
+"                                    IBAN."
+msgstr "Die QR-Rechnung ist nur mit einer Schweizer oder Liechtensteiner\n                                    IBAN möglich."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+msgid ""
+"The QR bill needs a Swiss or Liechtenstein IBAN. Enter it in the easyCheckout dashboard first."
+msgstr "Die QR-Rechnung braucht eine Schweizer oder Liechtensteiner IBAN. Erfassen Sie diese zuerst im easyCheckout-Dashboard."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout.py:0
+msgid ""
+"The QR bill needs a Swiss or Liechtenstein IBAN. Enter it in the easyCheckout dashboard or turn the QR bill off."
+msgstr "Die QR-Rechnung braucht eine Schweizer oder Liechtensteiner IBAN. Erfassen Sie diese im easyCheckout-Dashboard oder schalten Sie die QR-Rechnung aus."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid ""
+"The White Label add-on is not active. Book it in the easyCheckout dashboard."
+msgstr "Das White-Label-Add-on ist nicht aktiv. Buchen Sie es im easyCheckout-Dashboard."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid ""
+"The bookings of this payout do not add up to the paid amount; check it in the easyCheckout dashboard."
+msgstr "Die Buchungen dieser Auszahlung ergeben nicht den ausbezahlten Betrag; prüfen Sie sie im easyCheckout-Dashboard."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout_line.py:0
+msgid "The checkbox field %s needs at least one choice."
+msgstr "Das Kontrollkästchen-Feld %s braucht mindestens eine Auswahl."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "The checkout domain is active."
+msgstr "Die Checkout-Domain ist aktiv."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "The checkout domain is removed."
+msgstr "Die Checkout-Domain ist entfernt."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid "The company has no internal transfer account."
+msgstr "Die Firma hat kein Konto für interne Überträge."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_form
+msgid "The customer's payment has arrived on your bank account?"
+msgstr "Die Zahlung des Kunden ist auf Ihrem Bankkonto eingegangen?"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "The e-mail domain is removed. E-mails use the standard sender again."
+msgstr "Die E-Mail-Domain ist entfernt. E-Mails verwenden wieder den Standardabsender."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "The e-mail domain is verified."
+msgstr "Die E-Mail-Domain ist verifiziert."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid "The easyCheckout journal is not set up."
+msgstr "Das easyCheckout-Journal ist nicht eingerichtet."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid ""
+"The labels on the invoice PDF and the invoice\n"
+"                                page. Leave a text empty to use the standard text.\n"
+"                                <code>{waehrung}</code> becomes CHF or EUR."
+msgstr "Die Beschriftungen auf dem Rechnungs-PDF und der Rechnungsseite.\n                                Lassen Sie einen Text leer, um den Standardtext zu verwenden.\n                                <code>{waehrung}</code> wird zu CHF oder EUR."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_refund_wizard_view_form
+msgid "The money is sent back to the customer. Continue?"
+msgstr "Das Geld wird an den Kunden zurückgezahlt. Fortfahren?"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "The sender is saved."
+msgstr "Der Absender ist gespeichert."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings_whitelabel.py:0
+msgid "The sender is unchanged."
+msgstr "Der Absender ist unverändert."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+msgid "The settings are saved on easyCheckout."
+msgstr "Die Einstellungen sind auf easyCheckout gespeichert."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout_line.py:0
+msgid ""
+"The variant %(variant)s of %(product)s needs exactly one option of every group."
+msgstr "Die Variante %(variant)s von %(product)s braucht genau eine Option jeder Gruppe."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid ""
+"These settings apply to all checkouts and e-mails of your\n"
+"                    easyCheckout account"
+msgstr "Diese Einstellungen gelten für alle Checkouts und E-Mails Ihres\n                    easyCheckout-Kontos"
+
+#. module: easycheckout_connector
+#: model:ir.model.constraint,message:easycheckout_connector.constraint_easycheckout_checkout_easycheckout_id_unique
+msgid "This easyCheckout checkout is already linked."
+msgstr "Dieser easyCheckout-Checkout ist bereits verknüpft."
+
+#. module: easycheckout_connector
+#: model:ir.model.constraint,message:easycheckout_connector.constraint_easycheckout_order_easycheckout_id_unique
+msgid "This easyCheckout order is already imported."
+msgstr "Diese easyCheckout-Bestellung ist bereits importiert."
+
+#. module: easycheckout_connector
+#: model:ir.model.constraint,message:easycheckout_connector.constraint_easycheckout_payout_name_unique
+msgid "This easyCheckout payout is already imported."
+msgstr "Diese easyCheckout-Auszahlung ist bereits importiert."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_ticket__event_name
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_ticket_view_search
+msgid "Ticket"
+msgstr "Ticket"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__ticket_count
+msgid "Ticket Count"
+msgstr "Anzahl Tickets"
+
+#. module: easycheckout_connector
+#: model:ir.actions.act_window,name:easycheckout_connector.action_easycheckout_ticket
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__ticket_ids
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout__product_type__tickets
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout_line__product_type__tickets
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Tickets"
+msgstr "Tickets"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__amount_total
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_list
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__max_total
+msgid "Total Quota"
+msgstr "Gesamtkontingent"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__track_inventory
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_variant__track_inventory
+msgid "Track Stock"
+msgstr "Lager führen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__record_type
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_custom_field__field_type
+msgid "Type"
+msgstr "Typ"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_ticket_view_search
+msgid "Unpaid"
+msgstr "Unbezahlt"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_res_company__easycheckout_sale_product_id
+#: model:ir.model.fields,help:easycheckout_connector.field_res_config_settings__easycheckout_sale_product_id
+msgid ""
+"Used on invoice lines of easyCheckout items that are not linked to an Odoo product."
+msgstr "Wird auf Rechnungszeilen von easyCheckout-Positionen verwendet, die mit keinem Odoo-Produkt verknüpft sind."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__vat_rate
+msgid "VAT %"
+msgstr "MwSt. %"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "VAT %s%%"
+msgstr ""
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__vat_basis__excluded
+msgid "VAT Added"
+msgstr "MwSt. zuzüglich"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__vat_basis__included
+msgid "VAT Included"
+msgstr "MwSt. inbegriffen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__vat_number
+msgid "VAT Number"
+msgstr "MwSt.-Nummer"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_line__price
+msgid "VAT included or not as the checkout says (Prices Include VAT)."
+msgstr "MwSt. inbegriffen oder nicht, wie es der Checkout festlegt (Preise inkl. MwSt.)."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings_dns__value
+msgid "Value"
+msgstr "Wert"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__variant_ids
+msgid "Variants"
+msgstr "Varianten"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_verification_host
+msgid "Verification Host"
+msgstr "Verifizierungs-Host"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_verification_token
+msgid "Verification Value"
+msgstr "Verifizierungswert"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_verified
+msgid "Verified"
+msgstr "Verifiziert"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_waiting
+msgid "Waiting for Activation"
+msgstr "Wartet auf Freischaltung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_order__state__waiting
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_order_view_search
+msgid "Waiting for Payment"
+msgstr "Wartet auf Zahlung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__success_url
+msgid "Where customers land after paying."
+msgstr "Wohin Kunden nach dem Bezahlen gelangen."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__cancel_url
+msgid "Where customers land when they cancel."
+msgstr "Wohin Kunden beim Abbrechen gelangen."
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_inherit_whitelabel
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "White Label"
+msgstr "White Label"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_addon_active
+msgid "White Label Add-on Active"
+msgstr "White-Label-Add-on aktiv"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_error
+msgid "White Label Unavailable"
+msgstr "White Label nicht verfügbar"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "Without Card"
+msgstr "Ohne Karte"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_available
+msgid "Wl Available"
+msgstr "White Label verfügbar"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_book_url
+msgid "Wl Book Url"
+msgstr "White-Label-Buchungslink"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_available
+msgid "Wl Checkout Available"
+msgstr "Checkout-Domain verfügbar"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_configured
+msgid "Wl Checkout Configured"
+msgstr "Checkout-Domain eingerichtet"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_available
+msgid "Wl Mail Available"
+msgstr "E-Mail-Domain verfügbar"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_configured
+msgid "Wl Mail Configured"
+msgstr "E-Mail-Domain eingerichtet"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_loaded_from_email
+msgid "Wl Mail Loaded From Email"
+msgstr "Geladene Absenderadresse"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_mail_loaded_from_name
+msgid "Wl Mail Loaded From Name"
+msgstr "Geladener Absendername"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_message
+msgid "Wl Message"
+msgstr "White-Label-Meldung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields.selection,name:easycheckout_connector.selection__easycheckout_checkout_line__recurring_interval__year
+msgid "Yearly"
+msgstr "Jährlich"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__postal_code
+msgid "ZIP"
+msgstr "PLZ"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_custom_field__name
+msgid "e.g. Allergies"
+msgstr "z. B. Allergien"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_option__name
+msgid "e.g. M"
+msgstr "z. B. M"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid "e.g. Online Course"
+msgstr "z. B. Online-Kurs"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "e.g. Photo Course"
+msgstr "z. B. Fotokurs"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout_option_group__name
+msgid "e.g. Size"
+msgstr "z. B. Grösse"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_account_settings__wl_mail_domain
+msgid "e.g. muster.ch"
+msgstr "z. B. muster.ch"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_account_settings__wl_checkout_domain
+msgid "e.g. shop.muster.ch"
+msgstr "z. B. shop.muster.ch"
+
+#. module: easycheckout_connector
+#: model:ir.ui.menu,name:easycheckout_connector.menu_easycheckout_root
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "easyCheckout"
+msgstr "easyCheckout"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_api_key
+msgid "easyCheckout API Key"
+msgstr "easyCheckout-API-Schlüssel"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_account_email
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_config_settings__easycheckout_account_email
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.res_config_settings_view_form
+msgid "easyCheckout Account"
+msgstr "easyCheckout-Konto"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_country_id
+msgid "easyCheckout Account Country"
+msgstr "Land des easyCheckout-Kontos"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_currency_id
+msgid "easyCheckout Account Currency"
+msgstr "Währung des easyCheckout-Kontos"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_account_settings
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form
+msgid "easyCheckout Account Settings"
+msgstr "easyCheckout-Kontoeinstellungen"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__wl_branding_hidden
+msgid "easyCheckout Branding Hidden"
+msgstr "easyCheckout-Branding ausgeblendet"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_checkout
+msgid "easyCheckout Checkout"
+msgstr "easyCheckout-Checkout"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_checkout_category
+msgid "easyCheckout Checkout Category"
+msgstr "easyCheckout-Checkout-Kategorie"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_checkout_line
+msgid "easyCheckout Checkout Product"
+msgstr "easyCheckout-Checkout-Produkt"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "easyCheckout Customer"
+msgstr "easyCheckout-Kunde"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_account_settings_dns
+msgid "easyCheckout DNS Record"
+msgstr "easyCheckout-DNS-Eintrag"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_account_settings_mail
+msgid "easyCheckout E-mail Template"
+msgstr "easyCheckout-E-Mail-Vorlage"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__easycheckout_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_category__easycheckout_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__easycheckout_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__easycheckout_id
+msgid "easyCheckout ID"
+msgstr "easyCheckout-ID"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_account_settings_label
+msgid "easyCheckout Invoice Label"
+msgstr "easyCheckout-Rechnungsbeschriftung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_journal_id
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_config_settings__easycheckout_journal_id
+msgid "easyCheckout Journal"
+msgstr "easyCheckout-Journal"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_order
+msgid "easyCheckout Order"
+msgstr "easyCheckout-Bestellung"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_payout
+msgid "easyCheckout Payout"
+msgstr "easyCheckout-Auszahlung"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_checkout_custom_field
+msgid "easyCheckout Product Info Field"
+msgstr "easyCheckout-Produkt-Infofeld"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_checkout_option
+msgid "easyCheckout Product Option"
+msgstr "easyCheckout-Produktoption"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_checkout_option_group
+msgid "easyCheckout Product Option Group"
+msgstr "easyCheckout-Produktoptionsgruppe"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_checkout_variant
+msgid "easyCheckout Product Variant"
+msgstr "easyCheckout-Produktvariante"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__qr_payment_available
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_qr_available
+msgid "easyCheckout QR Bill Available"
+msgstr "easyCheckout-QR-Rechnung verfügbar"
+
+#. module: easycheckout_connector
+#: model:product.template,name:easycheckout_connector.product_easycheckout_sale_product_template
+msgid "easyCheckout Sale"
+msgstr "easyCheckout-Verkauf"
+
+#. module: easycheckout_connector
+#: model:ir.model,name:easycheckout_connector.model_easycheckout_ticket
+msgid "easyCheckout Ticket"
+msgstr "easyCheckout-Ticket"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_api_url
+msgid "easyCheckout URL"
+msgstr "easyCheckout-URL"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_res_company__easycheckout_webhook_secret
+msgid "easyCheckout Webhook Secret"
+msgstr "easyCheckout-Webhook-Secret"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid "easyCheckout could not list all bookings of this payout."
+msgstr "easyCheckout konnte nicht alle Buchungen dieser Auszahlung auflisten."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_license_wizard__count
+msgid "easyCheckout creates this many random keys."
+msgstr "easyCheckout erzeugt so viele zufällige Schlüssel."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_connect.py:0
+msgid "easyCheckout did not accept the login."
+msgstr "easyCheckout hat die Anmeldung nicht akzeptiert."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_connect.py:0
+msgid "easyCheckout did not create an API key."
+msgstr "easyCheckout hat keinen API-Schlüssel erstellt."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_connect.py:0
+msgid "easyCheckout did not return a webhook secret."
+msgstr "easyCheckout hat kein Webhook-Secret zurückgegeben."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid "easyCheckout fees"
+msgstr "easyCheckout-Gebühren"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout.py:0
+msgid "easyCheckout found no free address for this checkout."
+msgstr "easyCheckout hat keine freie Adresse für diesen Checkout gefunden."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_order.py:0
+msgid "easyCheckout order %s"
+msgstr "easyCheckout-Bestellung %s"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_payout.py:0
+msgid "easyCheckout payout %s"
+msgstr "easyCheckout-Auszahlung %s"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_refund_wizard_view_form
+msgid ""
+"easyCheckout pays the amount back to the customer. Odoo books a credit note."
+msgstr "easyCheckout zahlt den Betrag an den Kunden zurück. Odoo bucht eine Gutschrift."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/res_company.py:0
+msgid "easyCheckout refused the request: %(error)s"
+msgstr "easyCheckout hat die Anfrage abgelehnt: %(error)s"
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/models/easycheckout_checkout_line.py:0
+msgid "easyCheckout takes JPG, PNG, GIF or WebP images."
+msgstr "easyCheckout akzeptiert JPG-, PNG-, GIF- oder WebP-Bilder."
+
+#. module: easycheckout_connector
+#. odoo-python
+#: code:addons/easycheckout_connector/wizard/easycheckout_account_settings.py:0
+msgid "easyCheckout takes JPG, PNG, GIF or WebP logos."
+msgstr "easyCheckout akzeptiert JPG-, PNG-, GIF- oder WebP-Logos."
+
+#. module: easycheckout_connector
+#: model:ir.module.module,shortdesc:base.module_easycheckout_connector
+msgid "easyCheckout – Checkouts & Accounting"
+msgstr "easyCheckout – Checkouts & Buchhaltung"
+
+#. module: easycheckout_connector
+#: model:ir.actions.server,name:easycheckout_connector.cron_easycheckout_sync_orders_ir_actions_server
+msgid "easyCheckout: book missing orders"
+msgstr "easyCheckout: fehlende Bestellungen buchen"
+
+#. module: easycheckout_connector
+#: model:ir.actions.server,name:easycheckout_connector.cron_easycheckout_sync_payouts_ir_actions_server
+msgid "easyCheckout: book payouts"
+msgstr "easyCheckout: Auszahlungen buchen"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_view_form
+msgid ""
+"has no exchange\n"
+"                        rate in this company: sales could not be booked. Add a rate, or turn on the\n"
+"                        automatic currency rates in the accounting settings."
+msgstr "hat in dieser Firma keinen Wechselkurs:\n                        Verkäufe konnten nicht gebucht werden. Erfassen Sie einen Kurs oder schalten Sie die\n                        automatischen Wechselkurse in den Buchhaltungseinstellungen ein."
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__pay_ideal
+msgid "iDEAL"
+msgstr "iDEAL"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "muster.ch"
+msgstr "muster.ch"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_checkout_line_view_form
+msgid "owner/repository"
+msgstr "besitzer/repository"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "shop.muster.ch"
+msgstr "shop.muster.ch"
+
+#. module: easycheckout_connector
+#: model_terms:ir.ui.view,arch_db:easycheckout_connector.easycheckout_account_settings_view_form_whitelabel
+msgid "shop@muster.ch"
+msgstr "shop@muster.ch"

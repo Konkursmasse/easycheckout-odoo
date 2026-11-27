@@ -486,3 +486,13 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
             'name': 'Kurs', 'currency_id': self.company.currency_id.id,
         })
         self.assertFalse(same.currency_rate_missing)
+
+    def test_qr_bill_refused_without_swiss_iban(self):
+        self.company.sudo().easycheckout_qr_available = False
+        with self.fake_api(self.routes()) as calls, self.assertRaises(UserError):
+            self.env['easycheckout.checkout'].create({
+                'name': 'Rechnung per QR',
+                'qr_payment_enabled': True,
+                'line_ids': [(0, 0, {'name': 'Kurs', 'price': 99.0, 'vat_rate': 8.1})],
+            })
+        self.assertFalse(self.find(calls, 'PUT', '/api/checkouts/900'))
