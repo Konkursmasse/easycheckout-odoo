@@ -10,9 +10,6 @@ from odoo.addons.easycheckout_connector import const
 
 _logger = logging.getLogger(__name__)
 
-# Swiss VAT rates, used when an order does not say which rate applied.
-KNOWN_VAT_RATES = (8.1, 3.8, 2.6)
-
 
 def _parse_datetime(value):
     """ Parse an ISO datetime of the API (`2026-10-27T16:28:54.316Z`) into a naive UTC datetime. """
@@ -140,9 +137,7 @@ class EasyCheckoutOrder(models.Model):
             return order
         if status not in const.PAID_STATUSES + const.WAITING_STATUSES:
             return self  # Not paid and not waiting for a transfer: nothing to book.
-        currency = self.env['res.currency'].with_context(active_test=False).search(
-            [('name', '=', data.get('currency') or 'CHF')], limit=1
-        )
+        currency = company._easycheckout_find_currency(data.get('currency'))
         checkout = self.env['easycheckout.checkout'].with_context(active_test=False).search([
             ('company_id', '=', company.id), ('easycheckout_id', '=', data.get('checkout_id')),
         ], limit=1) if data.get('checkout_id') else self.env['easycheckout.checkout']
@@ -151,7 +146,7 @@ class EasyCheckoutOrder(models.Model):
             'easycheckout_id': order_id,
             'company_id': company.id,
             'checkout_id': checkout.id,
-            'currency_id': (currency or company.currency_id).id,
+            'currency_id': currency.id,
             'amount_total': data.get('total') or 0.0,
             'ordered_at': _parse_datetime(data.get('created_at') or data.get('paid_at')),
             # A waiting order is not paid yet: its date is set when the payment arrives.
@@ -187,6 +182,7 @@ class EasyCheckoutOrder(models.Model):
         company = self.company_id
         if not company.easycheckout_journal_id:
             raise UserError(self.env._("The easyCheckout journal is not set up."))
+        company._easycheckout_check_currency(self.currency_id)
         partner = self._easycheckout_find_partner(data.get('customer') or {})
         invoice = self.env['account.move'].with_company(company).create({
             'move_type': 'out_invoice',
@@ -222,10 +218,12 @@ class EasyCheckoutOrder(models.Model):
             line = self.checkout_id.line_ids.filtered(
                 lambda l: l.easycheckout_id and l.easycheckout_id == item.get('productId')
             )[:1]
-            if line:
+            recorded = item.get('vat_rate', item.get('vatRate'))
+            if recorded is not None:
+                # The rate easyCheckout charged for this item; the product may have changed since.
+                rate = float(recorded)
+            elif line:
                 rate = line.vat_rate
-            elif item.get('vatRate') is not None:
-                rate = float(item['vatRate'])  # The rate easyCheckout charged for this item.
             else:
                 rate = order_rate
             product = line.product_id or company.easycheckout_sale_product_id
@@ -306,6 +304,9 @@ class EasyCheckoutOrder(models.Model):
         It applies to items without a rate of their own and to adjustments without items.
         """
         self.ensure_one()
+        if data.get('vat_rate') is not None:
+            # The rate shared by all items, as easyCheckout recorded them (since 27.11.2026).
+            return float(data['vat_rate'])
         if self.checkout_id.line_ids:
             # Not the rate of the first product: a voucher without VAT listed first made it 0.
             return self.checkout_id._easycheckout_main_vat_rate()
@@ -314,7 +315,7 @@ class EasyCheckoutOrder(models.Model):
         if not vat or total <= vat:
             return 0.0
         rate = vat / (total - vat) * 100
-        return min(KNOWN_VAT_RATES, key=lambda known: abs(known - rate))
+        return min(self.company_id._easycheckout_vat_rates(), key=lambda known: abs(known - rate))
 
     def _easycheckout_tax(self, rate, inclusive=True):
         """ Return the sale tax with this rate, price included or not; create it if missing. """
@@ -511,6 +512,9 @@ class EasyCheckoutOrder(models.Model):
             lambda c: c._easycheckout_is_connected()
         )
         for company in companies:
+            if not company.easycheckout_country_id:
+                # Connected with an older version: learn the country and currency of the account.
+                company._easycheckout_refresh_account()
             orders = []
             try:
                 for status in ('paid',) + const.WAITING_STATUSES:
