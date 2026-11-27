@@ -10,6 +10,8 @@
                     easyCheckout account <field name="account_email" class="oe_inline"/>.</p>
                 <field name="company_id" invisible="1"/>
                 <field name="has_logo" invisible="1"/>
+                <field name="qr_payment_available" invisible="1"/>
+                <field name="invoice_labels_available" invisible="1"/>
                 <notebook>
                     <page string="Company" name="company">
                         <group>
@@ -44,7 +46,11 @@
                             <group string="Bank Account">
                                 <field name="iban"/>
                                 <field name="qr_iban"/>
-                                <field name="qr_payment_enabled"/>
+                                <field name="qr_payment_enabled"
+                                       readonly="not qr_payment_available and not qr_payment_enabled"/>
+                                <div class="text-muted" colspan="2" invisible="qr_payment_available">
+                                    The QR bill is only possible with a Swiss or Liechtenstein
+                                    IBAN.</div>
                                 <div class="text-muted" colspan="2">For your safety the IBAN can
                                     only be changed in the easyCheckout dashboard.</div>
                             </group>
@@ -52,7 +58,27 @@
                         <group string="Texts">
                             <field name="invoice_intro"/>
                             <field name="invoice_closing"/>
+                            <field name="invoice_footer" invisible="not invoice_labels_available"/>
                         </group>
+                        <separator string="Invoice Labels" invisible="not invoice_labels_available"/>
+                        <div invisible="not invoice_labels_available">
+                            <p class="text-muted">The labels on the invoice PDF and the invoice
+                                page. Leave a text empty to use the standard text.
+                                <code>{waehrung}</code> becomes CHF or EUR.</p>
+                            <field name="invoice_label_ids" nolabel="1">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="sequence" column_invisible="True"/>
+                                    <field name="label"/>
+                                    <field name="default_text"/>
+                                    <field name="text" placeholder="Standard text"/>
+                                    <button name="action_reset" type="object" icon="fa-undo"
+                                            title="Reset to default" invisible="not text"/>
+                                </list>
+                            </field>
+                            <button name="action_reset_invoice_labels" type="object"
+                                    string="Reset all labels to default" class="btn-secondary"
+                                    icon="fa-undo"/>
+                        </div>
                     </page>
                     <page string="E-mails" name="emails">
                         <group string="Sending">
