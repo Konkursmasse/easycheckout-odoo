@@ -37,6 +37,7 @@ class TestEasyCheckoutAccountSettings(EasyCheckoutConnectorCommon):
         return {
             ('GET', '/api/integration/settings'): {'settings': dict(SETTINGS)},
             ('GET', '/api/emails'): {'templates': templates or []},
+            ('GET', '/api/integration/whitelabel'): {'whitelabel': {}},
             ('PUT', '/api/integration/settings'): {'settings': dict(SETTINGS)},
             ('POST', '/api/emails'): {'template': {}},
             ('DELETE', '/api/emails/77'): {'success': True},
