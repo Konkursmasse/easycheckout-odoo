@@ -39,7 +39,7 @@ class EasyCheckoutCheckout(models.Model):
         default=lambda self: self.env.company._easycheckout_currency(),
         domain="[('name', 'in', ('CHF', 'EUR'))]",
     )
-    currency_name = fields.Char(related='currency_id.name')
+    currency_name = fields.Char(string="Currency Code", related='currency_id.name')
     currency_rate_missing = fields.Boolean(compute='_compute_currency_rate_missing')
     active = fields.Boolean(default=True)
     is_published = fields.Boolean(

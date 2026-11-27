@@ -541,7 +541,6 @@ msgstr "Gutschriften"
 #. module: easycheckout_connector
 #: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_account_settings__account_currency_id
 #: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__currency_id
-#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__currency_name
 #: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_line__currency_id
 #: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout_option__currency_id
 #: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_order__currency_id
@@ -549,6 +548,11 @@ msgstr "Gutschriften"
 #: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_refund_wizard__currency_id
 msgid "Currency"
 msgstr "Währung"
+
+#. module: easycheckout_connector
+#: model:ir.model.fields,field_description:easycheckout_connector.field_easycheckout_checkout__currency_name
+msgid "Currency Code"
+msgstr "Währungscode"
 
 #. module: easycheckout_connector
 #: model:ir.model.fields,help:easycheckout_connector.field_easycheckout_checkout__currency_name
