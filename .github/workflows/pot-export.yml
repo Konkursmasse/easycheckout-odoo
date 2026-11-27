@@ -1,0 +1,33 @@
+name: POT-Export (temporaer)
+on:
+  push:
+    branches: [20.0-rechnungstexte]
+jobs:
+  pot:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env: {POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres}
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export
+        run: |
+          mkdir -p out && chmod 777 out
+          docker run --rm --network ${{ job.services.db.network }} -v "$PWD:/mnt/extra-addons" -v "$PWD/out:/out" odoo:20.0 \
+            odoo --db_host=db --db_user=odoo --db_password=odoo -d pot \
+              --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons \
+              -i payment_easycheckout,easycheckout_connector --stop-after-init --without-demo=all
+          for m in easycheckout_connector payment_easycheckout; do
+            docker run --rm --network ${{ job.services.db.network }} -v "$PWD:/mnt/extra-addons" -v "$PWD/out:/out" odoo:20.0 \
+              odoo --db_host=db --db_user=odoo --db_password=odoo -d pot \
+                --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons \
+                --i18n-export=/out/$m.pot --modules=$m --stop-after-init \
+            || docker run --rm --network ${{ job.services.db.network }} -v "$PWD:/mnt/extra-addons" -v "$PWD/out:/out" odoo:20.0 \
+              odoo i18n export -d pot --db_host=db --db_user=odoo --db_password=odoo \
+                --addons-path=/mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons -o /out/$m.pot $m
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: {name: pot, path: out/}
