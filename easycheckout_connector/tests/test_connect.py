@@ -16,6 +16,9 @@ class TestEasyCheckoutConnect(EasyCheckoutConnectorCommon):
             ]},
             ('DELETE', '/api/merchant/webhooks'): {'success': True},
             ('POST', '/api/v1/webhooks/endpoints'): {'data': {'secret': 'whsec_new'}},
+            ('GET', '/api/integration/settings'): {
+                'settings': {'email': 'shop@example.de', 'country': 'DE', 'defaultCurrency': 'EUR'},
+            },
         }
 
     def test_connect_keeps_key_and_secret_but_not_the_password(self):
@@ -37,3 +40,7 @@ class TestEasyCheckoutConnect(EasyCheckoutConnectorCommon):
         # Only the endpoint of the earlier connection to this database is removed.
         deleted = [c[3] for c in calls if c[0] == 'DELETE']
         self.assertEqual(deleted, [{'id': 7}])
+        # The account country decides the currency of new checkouts.
+        self.assertEqual(self.company.easycheckout_country_id.code, 'DE')
+        self.assertEqual(self.company.easycheckout_currency_id.name, 'EUR')
+        self.assertEqual(self.company._easycheckout_currency().name, 'EUR')
