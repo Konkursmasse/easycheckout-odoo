@@ -2,7 +2,9 @@
 <odoo noupdate="1">
 
     <!-- The customer picks the method in Odoo; the easyCheckout payment page offers the methods
-         active on the merchant's account (cards with Apple Pay and Google Pay, TWINT). -->
+         active on the merchant's account (cards with Apple Pay and Google Pay, TWINT in CHF, and
+         in EUR SEPA Direct Debit, Klarna, EPS, Bancontact, iDEAL). Card and TWINT are active by
+         default; the merchant activates the others that are active on the account. -->
 
     <!-- === PRIMARY PAYMENT METHODS === -->
 
@@ -28,6 +30,83 @@
         <field name="support_refund">none</field>
         <field name="supported_country_ids" eval="[Command.set([ref('base.ch')])]"/>
         <field name="supported_currency_ids" eval="[Command.set([ref('base.CHF')])]"/>
+    </record>
+
+    <!-- === EUROPEAN PAYMENT METHODS (customer countries and currencies as in Odoo's Stripe) === -->
+
+    <record id="payment_method_sepa_direct_debit" model="payment.method">
+        <field name="name">SEPA Direct Debit</field>
+        <field name="code">sepa_direct_debit</field>
+        <field name="sequence">20</field>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/sepa.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="supported_country_ids" eval="[Command.set([
+            ref('base.at'), ref('base.be'), ref('base.ch'), ref('base.cy'), ref('base.de'),
+            ref('base.ee'), ref('base.es'), ref('base.fi'), ref('base.fr'), ref('base.gr'),
+            ref('base.hr'), ref('base.ie'), ref('base.it'), ref('base.li'), ref('base.lt'),
+            ref('base.lu'), ref('base.lv'), ref('base.mt'), ref('base.nl'), ref('base.pt'),
+            ref('base.si'), ref('base.sk'),
+        ])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.EUR')])]"/>
+    </record>
+
+    <record id="payment_method_klarna" model="payment.method">
+        <field name="name">Klarna</field>
+        <field name="code">klarna</field>
+        <field name="sequence">25</field>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/klarna.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="supported_country_ids" eval="[Command.set([
+            ref('base.at'), ref('base.be'), ref('base.ch'), ref('base.de'), ref('base.es'),
+            ref('base.fi'), ref('base.fr'), ref('base.ie'), ref('base.it'), ref('base.nl'),
+            ref('base.pt'),
+        ])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.CHF'), ref('base.EUR')])]"/>
+    </record>
+
+    <record id="payment_method_eps" model="payment.method">
+        <field name="name">EPS</field>
+        <field name="code">eps</field>
+        <field name="sequence">30</field>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/eps.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="supported_country_ids" eval="[Command.set([ref('base.at')])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.EUR')])]"/>
+    </record>
+
+    <record id="payment_method_bancontact" model="payment.method">
+        <field name="name">Bancontact</field>
+        <field name="code">bancontact</field>
+        <field name="sequence">35</field>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/bancontact.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="supported_country_ids" eval="[Command.set([ref('base.be')])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.EUR')])]"/>
+    </record>
+
+    <record id="payment_method_ideal" model="payment.method">
+        <field name="name">iDEAL</field>
+        <field name="code">ideal</field>
+        <field name="sequence">40</field>
+        <field name="provider_id" ref="payment_provider_easycheckout"/>
+        <field name="image" type="bytes" file="payment/static/img/ideal.png"/>
+        <field name="support_tokenization">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">none</field>
+        <field name="supported_country_ids" eval="[Command.set([ref('base.nl')])]"/>
+        <field name="supported_currency_ids" eval="[Command.set([ref('base.EUR')])]"/>
     </record>
 
     <!-- === BRAND PAYMENT METHODS === -->

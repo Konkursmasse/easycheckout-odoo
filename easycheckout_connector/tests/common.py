@@ -24,6 +24,9 @@ class EasyCheckoutConnectorCommon(AccountTestInvoicingCommon):
             'easycheckout_api_key': 'eck_test_dummy',
             'easycheckout_webhook_secret': 'whsec_dummy',
             'easycheckout_fee_account_id': cls.company_data['default_account_expense'].id,
+            # A Swiss account selling in the company currency, unless a test says otherwise.
+            'easycheckout_country_id': cls.env.ref('base.ch').id,
+            'easycheckout_currency_id': cls.currency.id,
         })
         cls.company._easycheckout_setup_accounting()
         cls.journal = cls.company.easycheckout_journal_id

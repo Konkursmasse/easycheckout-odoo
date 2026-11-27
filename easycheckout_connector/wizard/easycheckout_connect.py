@@ -56,6 +56,8 @@ class EasyCheckoutConnect(models.TransientModel):
             'easycheckout_import_from': self.import_from,
         })
         company._easycheckout_setup_accounting()
+        # The account country decides the currency of the checkouts (CHF or EUR).
+        company._easycheckout_refresh_account()
 
         from odoo.addons.easycheckout_connector.controllers.main import EasyCheckoutConnectorController
         webhook_url = urls.urljoin(company.get_base_url(), EasyCheckoutConnectorController._webhook_url)

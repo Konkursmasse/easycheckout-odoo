@@ -27,6 +27,8 @@ SETTINGS = {
     'sendOrderConfirmationEmail': True,
     'sendOrderInvoiceEmail': True,
     'hasLogo': True,
+    'country': 'CH',
+    'defaultCurrency': 'CHF',
 }
 
 
@@ -58,6 +60,10 @@ class TestEasyCheckoutAccountSettings(EasyCheckoutConnectorCommon):
         self.assertTrue(settings.send_order_confirmation_email)
         self.assertTrue(settings.has_logo)
         self.assertEqual(len(settings.mail_ids), 6)
+        # Shown, not editable, and kept on the company for new checkouts.
+        self.assertEqual(settings.account_country_id.code, 'CH')
+        self.assertEqual(settings.account_currency_id.name, 'CHF')
+        self.assertEqual(self.company.easycheckout_currency_id.name, 'CHF')
         confirmation = settings.mail_ids.filtered(lambda m: m.mail_type == 'confirmation')
         self.assertEqual(confirmation.template_id, 77)
         self.assertEqual(confirmation.subject, 'Danke')

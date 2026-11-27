@@ -3,6 +3,25 @@ DEFAULT_API_URL = 'https://easycheckout.io'
 # The key of the connector may manage checkouts and read orders and payouts.
 INTEGRATION = 'odoo_connector'
 
+# Currencies of easyCheckout: the account country decides (CH: CHF; DE, AT, FR, IT: EUR).
+CURRENCIES = ('CHF', 'EUR')
+FALLBACK_CURRENCY = 'CHF'
+
+# VAT rates per account country, the standard rate first. Used to recognize the rate of an older
+# order that does not record it. Since 27.11.2026 easyCheckout records the rate of every item.
+VAT_RATES_BY_COUNTRY = {
+    'CH': (8.1, 3.8, 2.6),
+    'LI': (8.1, 3.8, 2.6),
+    'DE': (19.0, 7.0),
+    'AT': (20.0, 13.0, 10.0),
+    'FR': (20.0, 10.0, 5.5, 2.1),
+    'IT': (22.0, 10.0, 5.0, 4.0),
+}
+FALLBACK_VAT_COUNTRY = 'CH'
+
+# TWINT exists only in Swiss francs.
+CHF_ONLY_PAYMENT_METHODS = ('twint',)
+
 WEBHOOK_EVENTS = ['order.created', 'order.paid', 'order.refunded', 'order.partially_refunded']
 WEBHOOK_TOLERANCE = 300  # Seconds.
 
