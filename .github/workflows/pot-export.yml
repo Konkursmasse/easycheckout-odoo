@@ -25,9 +25,9 @@ jobs:
           echo 'db_user = odoo' >> out/odoo.conf
           echo 'db_password = odoo' >> out/odoo.conf
           echo 'addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons' >> out/odoo.conf
-          docker run --rm --entrypoint odoo -v "$PWD:/mnt/extra-addons" -v "$PWD/out:/out" odoo:20.0 -c /out/odoo.conf i18n export --help || true
+          docker run --rm --entrypoint odoo -v "$PWD:/mnt/extra-addons" -v "$PWD/out:/out" odoo:20.0 i18n export --help || true
           for m in easycheckout_connector payment_easycheckout; do
-            docker run --rm --entrypoint odoo --network ${{ job.services.db.network }} -v "$PWD:/mnt/extra-addons" -v "$PWD/out:/out" odoo:20.0               -c /out/odoo.conf i18n export -d pot -o /out/$m.pot $m
+            docker run --rm --entrypoint odoo --network ${{ job.services.db.network }} -v "$PWD:/mnt/extra-addons" -v "$PWD/out:/out" odoo:20.0               i18n export -c /out/odoo.conf -d pot -o /out/$m.pot $m
           done
           ls -la out
       - uses: actions/upload-artifact@v4
