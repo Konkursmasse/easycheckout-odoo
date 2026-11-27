@@ -55,6 +55,13 @@ class EasyCheckoutAccountSettings(models.TransientModel):
         default=lambda self: self.env.company,
     )
     account_email = fields.Char(string="Account", readonly=True)
+    # Fixed when the easyCheckout account was opened.
+    account_country_id = fields.Many2one(
+        comodel_name='res.country', string="Country", readonly=True,
+    )
+    account_currency_id = fields.Many2one(
+        comodel_name='res.currency', string="Currency", readonly=True,
+    )
 
     # Company and invoice
     company_name = fields.Char()
@@ -104,7 +111,10 @@ class EasyCheckoutAccountSettings(models.TransientModel):
             for template in company._easycheckout_request('GET', '/api/emails').get('templates') or []
             if template.get('type')
         }
+        company._easycheckout_store_account(settings)
         values.update({
+            'account_country_id': company.easycheckout_country_id.id,
+            'account_currency_id': company.easycheckout_currency_id.id,
             'account_email': settings.get('email'),
             'iban': settings.get('iban'),
             'qr_iban': settings.get('qrIban'),

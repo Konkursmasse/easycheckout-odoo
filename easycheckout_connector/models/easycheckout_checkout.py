@@ -33,11 +33,14 @@ class EasyCheckoutCheckout(models.Model):
     company_id = fields.Many2one(
         comodel_name='res.company', required=True, default=lambda self: self.env.company
     )
+    # The currency of the easyCheckout account (CHF in Switzerland, EUR in DE/AT/FR/IT).
     currency_id = fields.Many2one(
         comodel_name='res.currency', required=True,
-        default=lambda self: self.env.company.currency_id,
+        default=lambda self: self.env.company._easycheckout_currency(),
         domain="[('name', 'in', ('CHF', 'EUR'))]",
     )
+    currency_name = fields.Char(related='currency_id.name')
+    currency_rate_missing = fields.Boolean(compute='_compute_currency_rate_missing')
     active = fields.Boolean(default=True)
     is_published = fields.Boolean(
         string="Online", default=True, help="Customers can open and pay the checkout page."
@@ -45,7 +48,10 @@ class EasyCheckoutCheckout(models.Model):
 
     # Payment methods.
     pay_card = fields.Boolean(string="Card", default=True)
-    pay_twint = fields.Boolean(string="TWINT", default=True)
+    pay_twint = fields.Boolean(
+        string="TWINT", help="Only in Swiss francs.",
+        default=lambda self: self.env.company._easycheckout_currency().name == 'CHF',
+    )
     pay_apple_pay = fields.Boolean(string="Apple Pay")
     pay_google_pay = fields.Boolean(string="Google Pay")
     pay_klarna = fields.Boolean(string="Klarna")
@@ -161,11 +167,30 @@ class EasyCheckoutCheckout(models.Model):
         for checkout in self:
             checkout.ticket_count = len(checkout.ticket_ids)
 
+    @api.depends('currency_id', 'company_id')
+    def _compute_currency_rate_missing(self):
+        Rate = self.env['res.currency.rate'].sudo()
+        for checkout in self:
+            company = checkout.company_id
+            checkout.currency_rate_missing = bool(
+                checkout.currency_id and checkout.currency_id != company.currency_id
+                and not Rate.search_count([
+                    ('currency_id', '=', checkout.currency_id.id),
+                    ('company_id', 'in', [False, *company.parent_ids.ids]),
+                ], limit=1)
+            )
+
+    @api.onchange('currency_id')
+    def _onchange_currency_id(self):
+        if self.currency_id and self.currency_id.name != 'CHF':
+            self.pay_twint = False
+
     # === CRUD === #
 
     @api.model_create_multi
     def create(self, vals_list):
         checkouts = super().create(vals_list)
+        checkouts._easycheckout_activate_currency()
         if not self.env.context.get('easycheckout_no_sync'):
             checkouts._easycheckout_push()
         return checkouts
@@ -182,6 +207,8 @@ class EasyCheckoutCheckout(models.Model):
                 if checkout.product_type != vals['product_type']
             }
         res = super().write(vals)
+        if 'currency_id' in vals:
+            self._easycheckout_activate_currency()
         # Products and categories send their own changes (and the checkout too when its VAT
         # follows them): saving only those must not send the whole checkout once more. Each
         # request to easyCheckout takes seconds, so this is felt on every save.
@@ -258,9 +285,18 @@ class EasyCheckoutCheckout(models.Model):
 
     # === PUSH TO EASYCHECKOUT === #
 
+    def _easycheckout_activate_currency(self):
+        """ Activate the currency of the checkouts: Odoo keeps foreign currencies inactive. """
+        self.currency_id.filtered(lambda c: not c.active).sudo().active = True
+
     def _easycheckout_payment_methods(self):
         self.ensure_one()
-        return [code for code, field in const.PAYMENT_METHOD_FIELDS.items() if self[field]]
+        return [
+            code for code, field in const.PAYMENT_METHOD_FIELDS.items()
+            if self[field] and (
+                self.currency_id.name == 'CHF' or code not in const.CHF_ONLY_PAYMENT_METHODS
+            )
+        ]
 
     def _easycheckout_main_vat_rate(self):
         """ Return the VAT rate of the checkout: the most common rate above 0 of its products,
@@ -403,9 +439,8 @@ class EasyCheckoutCheckout(models.Model):
 
     @api.model
     def _easycheckout_values_from_remote(self, data):
-        currency = self.env['res.currency'].with_context(active_test=False).search(
-            [('name', '=', data.get('currency') or 'CHF')], limit=1
-        )
+        company = self.company_id[:1] or self.env.company
+        currency = company._easycheckout_find_currency(data.get('currency'))
         methods = data.get('paymentMethods') or []
         if isinstance(methods, str):
             methods = json.loads(methods)

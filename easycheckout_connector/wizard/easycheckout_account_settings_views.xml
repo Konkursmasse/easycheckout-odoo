@@ -21,6 +21,13 @@
                                 <field name="phone"/>
                                 <field name="vat_number"/>
                             </group>
+                            <group string="easyCheckout Account">
+                                <field name="account_country_id" options="{'no_open': True}"/>
+                                <field name="account_currency_id" options="{'no_open': True}"/>
+                                <div class="text-muted" colspan="2">Set when the account was
+                                    opened: Switzerland sells in CHF; Germany, Austria, France and
+                                    Italy in EUR.</div>
+                            </group>
                             <group string="Logo">
                                 <div class="text-muted" colspan="2">
                                     <span invisible="not has_logo">A logo is set on easyCheckout.

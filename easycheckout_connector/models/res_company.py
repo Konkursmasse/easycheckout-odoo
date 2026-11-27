@@ -28,6 +28,15 @@ class ResCompany(models.Model):
         string="easyCheckout Webhook Secret", copy=False, groups='base.group_system'
     )
     easycheckout_account_email = fields.Char(string="easyCheckout Account", copy=False)
+    # Fixed on easyCheckout when the account is opened: the country decides the currency.
+    easycheckout_country_id = fields.Many2one(
+        string="easyCheckout Account Country", comodel_name='res.country', copy=False,
+        readonly=True,
+    )
+    easycheckout_currency_id = fields.Many2one(
+        string="easyCheckout Account Currency", comodel_name='res.currency', copy=False,
+        readonly=True,
+    )
     easycheckout_import_from = fields.Date(
         string="Import Sales From", copy=False,
         help="Orders and payouts before this date are not booked in Odoo.",
@@ -52,6 +61,93 @@ class ResCompany(models.Model):
     def _easycheckout_is_connected(self):
         self.ensure_one()
         return bool(self.sudo().easycheckout_api_key)
+
+    def _easycheckout_store_account(self, settings):
+        """ Keep the country and currency of the easyCheckout account.
+
+        :param dict settings: The settings as returned by `/api/integration/settings`.
+        """
+        self.ensure_one()
+        values = {}
+        code = (settings.get('country') or '').upper()
+        if code:
+            country = self.env['res.country'].search([('code', '=', code)], limit=1)
+            if country:
+                values['easycheckout_country_id'] = country.id
+        name = (settings.get('defaultCurrency') or '').upper()
+        if name in const.CURRENCIES:
+            currency = self.env['res.currency'].with_context(active_test=False).search(
+                [('name', '=', name)], limit=1
+            )
+            if currency:
+                values['easycheckout_currency_id'] = currency.id
+        if values:
+            self.sudo().write(values)
+
+    def _easycheckout_refresh_account(self):
+        """ Fetch the country and currency of the easyCheckout account; never fails. """
+        self.ensure_one()
+        try:
+            settings = self._easycheckout_request('GET', '/api/integration/settings').get('settings')
+        except UserError as error:
+            _logger.warning("Could not read the easyCheckout account of %s: %s", self.name, error)
+            return
+        if isinstance(settings, dict):
+            self._easycheckout_store_account(settings)
+
+    def _easycheckout_currency(self):
+        """ Return the currency of the easyCheckout account.
+
+        Before it is known (connected with an older version): the company currency if easyCheckout
+        has it, else Swiss francs.
+        """
+        self.ensure_one()
+        if self.easycheckout_currency_id:
+            return self.easycheckout_currency_id
+        if self.currency_id.name in const.CURRENCIES:
+            return self.currency_id
+        return self.env['res.currency'].with_context(active_test=False).search(
+            [('name', '=', const.FALLBACK_CURRENCY)], limit=1
+        )
+
+    def _easycheckout_find_currency(self, name):
+        """ Return the currency of that name, else the currency of the easyCheckout account. """
+        self.ensure_one()
+        currency = self.env['res.currency'].with_context(active_test=False).search(
+            [('name', '=', name)], limit=1
+        ) if name else self.env['res.currency']
+        return currency or self._easycheckout_currency()
+
+    def _easycheckout_vat_rates(self):
+        """ Return the VAT rates of the country of the easyCheckout account. """
+        self.ensure_one()
+        code = (self.easycheckout_country_id or self.account_fiscal_country_id or self.country_id).code
+        return const.VAT_RATES_BY_COUNTRY.get(
+            code, const.VAT_RATES_BY_COUNTRY[const.FALLBACK_VAT_COUNTRY]
+        )
+
+    def _easycheckout_check_currency(self, currency):
+        """ Make a foreign currency usable for booking: active, with an exchange rate.
+
+        Without any rate Odoo converts at 1.0, which would book a sale of 100 EUR as 100 CHF.
+
+        :raise UserError: If the currency has no exchange rate in this company.
+        """
+        self.ensure_one()
+        if not currency or currency == self.currency_id:
+            return
+        if not currency.active:
+            currency.sudo().active = True
+        has_rate = self.env['res.currency.rate'].sudo().search_count([
+            ('currency_id', '=', currency.id),
+            ('company_id', 'in', [False, *self.parent_ids.ids]),
+        ], limit=1)
+        if not has_rate:
+            raise UserError(self.env._(
+                "%(currency)s has no exchange rate in %(company)s. Add one, or turn on the "
+                "automatic currency rates in the accounting settings, then book again.",
+                currency=currency.name, company=self.name,
+            ))
 
     def _easycheckout_request(self, method, endpoint, json=None, params=None, token=None, public=False,
                               files=None):

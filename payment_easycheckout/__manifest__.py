@@ -3,7 +3,7 @@
     'version': '19.0.1.0.1',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
-    'summary': "Accept cards, Apple Pay, Google Pay and TWINT with easyCheckout.",
+    'summary': "Accept cards, Apple Pay, Google Pay, TWINT, SEPA Direct Debit and Klarna with easyCheckout.",
     'author': 'lokal werbung GmbH',
     'website': 'https://easycheckout.io',
     'depends': ['payment'],

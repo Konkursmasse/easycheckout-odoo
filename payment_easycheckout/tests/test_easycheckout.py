@@ -36,6 +36,25 @@ class EasyCheckoutTest(EasyCheckoutCommon, PaymentHttpCommon):
             },
         )
 
+    # === PAYMENT METHODS === #
+
+    def test_payment_methods_follow_the_currency(self):
+        """ Card and TWINT by default; the European methods are linked to activate. TWINT only
+        in CHF, the bank methods only in EUR (the methods of Odoo's `payment` module). """
+        methods = {
+            method.code: method for method in self.easycheckout.with_context(
+                active_test=False
+            ).payment_method_ids
+        }
+        chf, eur = self.env.ref('base.CHF'), self.env.ref('base.EUR')
+        for code in ('card', 'twint', 'sepa_direct_debit', 'klarna', 'eps', 'bancontact', 'ideal'):
+            self.assertIn(code, methods)
+        self.assertEqual(methods['twint'].supported_currency_ids, chf)
+        for code in ('sepa_direct_debit', 'eps', 'bancontact', 'ideal'):
+            self.assertEqual(methods[code].supported_currency_ids, eur, code)
+        self.assertIn(chf, methods['klarna'].supported_currency_ids)
+        self.assertIn(eur, methods['klarna'].supported_currency_ids)
+
     # === PAYMENT SESSION === #
 
     def test_payment_session_payload_uses_cents_and_reference(self):
