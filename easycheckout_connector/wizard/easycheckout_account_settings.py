@@ -42,6 +42,10 @@ SWITCH_FIELDS = {
     'send_order_invoice_email': 'sendOrderInvoiceEmail',
 }
 LOGO_TYPES = ('image/jpeg', 'image/png', 'image/gif', 'image/webp')
+# The free footer of the invoice: one text field of its own, not a line of the label list.
+FOOTER_KEY = 'fusszeile'
+LABEL_MAX_LENGTH = 60
+FOOTER_MAX_LENGTH = 500
 
 
 class EasyCheckoutAccountSettings(models.TransientModel):
@@ -75,6 +79,18 @@ class EasyCheckoutAccountSettings(models.TransientModel):
     iban = fields.Char(string="IBAN", readonly=True)
     qr_iban = fields.Char(string="QR-IBAN", readonly=True)
     qr_payment_enabled = fields.Boolean(string="Swiss QR-Bill")
+    # easyCheckout only makes QR bills with a Swiss or Liechtenstein IBAN.
+    qr_payment_available = fields.Boolean(readonly=True, default=True)
+
+    # Labels of the invoice PDF and web page; empty = the standard text of easyCheckout.
+    invoice_label_ids = fields.One2many(
+        comodel_name='easycheckout.account.settings.label', inverse_name='settings_id',
+        string="Invoice Labels",
+    )
+    invoice_footer = fields.Text(
+        string="Invoice Footer", help="Empty: no footer (the standard of easyCheckout).",
+    )
+    invoice_labels_available = fields.Boolean(readonly=True)
 
     # Logo
     logo = fields.Image(string="New Logo", max_width=1024, max_height=1024)
@@ -119,6 +135,8 @@ class EasyCheckoutAccountSettings(models.TransientModel):
             'iban': settings.get('iban'),
             'qr_iban': settings.get('qrIban'),
             'has_logo': bool(settings.get('hasLogo')),
+            # Missing with an older easyCheckout: it checked nothing then.
+            'qr_payment_available': settings.get('qrPaymentAvailable', True) is not False,
             'loaded': settings,
             'mail_ids': [
                 fields.Command.create({
@@ -138,7 +156,86 @@ class EasyCheckoutAccountSettings(models.TransientModel):
             values[field] = settings.get(key) or False
         for field, key in SWITCH_FIELDS.items():
             values[field] = bool(settings.get(key))
+        values.update(self._invoice_label_values(settings))
         return values
+
+    @api.model
+    def _invoice_label_values(self, settings):
+        """ Return the invoice labels as easyCheckout returned them, as wizard values. """
+        keys = settings.get('invoiceTextKeys') or []
+        if not keys:
+            # An older easyCheckout without editable labels.
+            return {'invoice_labels_available': False}
+        texts = settings.get('invoiceTexts') or {}
+        defaults = settings.get('invoiceTextDefaults') or {}
+        labels = settings.get('invoiceTextLabels') or {}
+        max_length = settings.get('invoiceTextMaxLength')
+        if not isinstance(max_length, dict):
+            max_length = {}
+        return {
+            'invoice_labels_available': True,
+            'invoice_footer': texts.get(FOOTER_KEY) or False,
+            'invoice_label_ids': [
+                fields.Command.create({
+                    'sequence': index,
+                    'key': key,
+                    'label': labels.get(key) or key,
+                    'default_text': defaults.get(key) or False,
+                    'text': texts.get(key) or False,
+                    'loaded_text': texts.get(key) or False,
+                    'max_length': max_length.get(key) or LABEL_MAX_LENGTH,
+                })
+                for index, key in enumerate(keys)
+                if key != FOOTER_KEY
+            ],
+        }
+
+    def _invoice_texts_payload(self):
+        """ Return the changed invoice labels: own text, or None for the standard text. """
+        self.ensure_one()
+        if not self.invoice_labels_available:
+            return {}
+        payload = {}
+        for line in self.invoice_label_ids:
+            text = (line.text or '').strip()
+            if len(text) > line.max_length:
+                raise UserError(self.env._(
+                    "%(label)s: at most %(max)s characters.", label=line.label, max=line.max_length
+                ))
+            if text != (line.loaded_text or '').strip():
+                payload[line.key] = text or None
+        loaded = self.loaded or {}
+        footer = (self.invoice_footer or '').strip()
+        loaded_footer = (loaded.get('invoiceTexts') or {}).get(FOOTER_KEY) or ''
+        max_lengths = loaded.get('invoiceTextMaxLength')
+        max_footer = (max_lengths.get(FOOTER_KEY) if isinstance(max_lengths, dict) else None) \
+            or FOOTER_MAX_LENGTH
+        if len(footer) > max_footer:
+            raise UserError(self.env._("Invoice footer: at most %s characters.", max_footer))
+        if footer != loaded_footer.strip():
+            payload[FOOTER_KEY] = footer or None
+        return payload
+
+    def action_reset_invoice_labels(self):
+        """ Back to the standard texts of easyCheckout for all labels (saved with Save). """
+        self.ensure_one()
+        self.invoice_label_ids.write({'text': False})
+        self.invoice_footer = False
+        return self._reopen()
+
+    def _reopen(self):
+        """ Show the wizard again: a button in a dialog closes it otherwise. """
+        self.ensure_one()
+        view = self.env.ref('easycheckout_connector.easycheckout_account_settings_view_form')
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [(view.id, 'form')],
+            'target': 'new',
+            'name': self.env._("Account Settings"),
+        }
 
     def _settings_payload(self):
         """ Return the changed account settings in the format of easyCheckout. """
@@ -152,6 +249,14 @@ class EasyCheckoutAccountSettings(models.TransientModel):
         for field, key in SWITCH_FIELDS.items():
             if self[field] != bool(loaded.get(key)):
                 payload[key] = self[field]
+        if payload.get('qrPaymentEnabled') and not self.qr_payment_available:
+            raise UserError(self.env._(
+                "The QR bill needs a Swiss or Liechtenstein IBAN. Enter it in the easyCheckout "
+                "dashboard first."
+            ))
+        invoice_texts = self._invoice_texts_payload()
+        if invoice_texts:
+            payload['invoiceTexts'] = invoice_texts
         return payload
 
     def action_save(self):
@@ -239,3 +344,25 @@ class EasyCheckoutAccountSettingsMail(models.TransientModel):
                 raise UserError(self.env._(
                     "%s: enter both a subject and a text, or leave both empty.", mail.label
                 ))
+
+
+class EasyCheckoutAccountSettingsLabel(models.TransientModel):
+    _name = 'easycheckout.account.settings.label'
+    _description = "easyCheckout Invoice Label"
+    _order = 'sequence, id'
+
+    settings_id = fields.Many2one(
+        comodel_name='easycheckout.account.settings', required=True, ondelete='cascade'
+    )
+    sequence = fields.Integer(readonly=True)
+    key = fields.Char(required=True, readonly=True)
+    label = fields.Char(string="Field", readonly=True)
+    default_text = fields.Char(string="Standard Text", readonly=True)
+    text = fields.Char(string="Own Text", help="Empty: the standard text.")
+    loaded_text = fields.Char(readonly=True)
+    max_length = fields.Integer(readonly=True, default=LABEL_MAX_LENGTH)
+
+    def action_reset(self):
+        """ Back to the standard text (saved with Save). """
+        self.write({'text': False})
+        return self.settings_id[:1]._reopen()

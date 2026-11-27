@@ -37,6 +37,10 @@ class ResCompany(models.Model):
         string="easyCheckout Account Currency", comodel_name='res.currency', copy=False,
         readonly=True,
     )
+    # A Swiss QR bill needs a Swiss or Liechtenstein IBAN (as easyCheckout checks it).
+    easycheckout_qr_available = fields.Boolean(
+        string="easyCheckout QR Bill Available", copy=False, readonly=True, default=True,
+    )
     easycheckout_import_from = fields.Date(
         string="Import Sales From", copy=False,
         help="Orders and payouts before this date are not booked in Odoo.",
@@ -81,6 +85,8 @@ class ResCompany(models.Model):
             )
             if currency:
                 values['easycheckout_currency_id'] = currency.id
+        if 'qrPaymentAvailable' in settings:
+            values['easycheckout_qr_available'] = bool(settings['qrPaymentAvailable'])
         if values:
             self.sudo().write(values)
 
