@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Summary tab in the account settings. -->
+    <record id="easycheckout_account_settings_view_form_inherit_whitelabel" model="ir.ui.view">
+        <field name="name">easycheckout.account.settings.form.whitelabel</field>
+        <field name="model">easycheckout.account.settings</field>
+        <field name="inherit_id" ref="easycheckout_account_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="White Label" name="white_label">
+                    <field name="wl_available" invisible="1"/>
+                    <field name="wl_book_url" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="wl_available">
+                        <field name="wl_error"/>
+                    </div>
+                    <group invisible="not wl_available">
+                        <group string="Status">
+                            <field name="wl_plan_eligible"/>
+                            <field name="wl_addon_active"/>
+                            <field name="wl_branding_hidden"/>
+                        </group>
+                        <group string="Own Domains">
+                            <field name="wl_mail_current_domain" invisible="not wl_mail_current_domain"/>
+                            <field name="wl_mail_verified" invisible="not wl_mail_current_domain"/>
+                            <field name="wl_checkout_current_domain" invisible="not wl_checkout_current_domain"/>
+                            <field name="wl_checkout_verified" invisible="not wl_checkout_current_domain"/>
+                        </group>
+                    </group>
+                    <div invisible="not wl_available">
+                        <p class="text-muted">Hide the easyCheckout branding, send the e-mails
+                            from your own domain and show the checkout under your own domain.</p>
+                        <button name="action_wl_manage" type="object" class="btn-secondary"
+                                string="Set Up White Label" invisible="not wl_addon_active"/>
+                        <button name="action_wl_book" type="object" class="btn-primary"
+                                string="Book in the easyCheckout Dashboard"
+                                invisible="wl_addon_active or not wl_book_url"/>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The same wizard record, white label only: its buttons reopen this view. -->
+    <record id="easycheckout_account_settings_view_form_whitelabel" model="ir.ui.view">
+        <field name="name">easycheckout.account.settings.form.whitelabel.manage</field>
+        <field name="model">easycheckout.account.settings</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="White Label">
+                <field name="company_id" invisible="1"/>
+                <field name="wl_available" invisible="1"/>
+                <field name="wl_addon_active" invisible="1"/>
+                <field name="wl_mail_available" invisible="1"/>
+                <field name="wl_mail_configured" invisible="1"/>
+                <field name="wl_checkout_available" invisible="1"/>
+                <field name="wl_checkout_configured" invisible="1"/>
+                <field name="wl_book_url" invisible="1"/>
+                <div class="alert alert-info" role="status" invisible="not wl_message">
+                    <field name="wl_message"/>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="wl_available">
+                    <field name="wl_error"/>
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not wl_available or wl_addon_active">
+                    The White Label add-on is not active. Book it in the easyCheckout dashboard.
+                    <button name="action_wl_book" type="object" class="btn-link"
+                            string="Book in the easyCheckout Dashboard" invisible="not wl_book_url"/>
+                </div>
+
+                <group string="Own E-mail Domain" invisible="not wl_mail_available">
+                    <group>
+                        <field name="wl_mail_domain" placeholder="muster.ch" invisible="wl_mail_configured"/>
+                        <field name="wl_mail_current_domain" invisible="not wl_mail_configured"/>
+                        <field name="wl_mail_verified" invisible="not wl_mail_configured"/>
+                        <field name="wl_mail_from_email" placeholder="shop@muster.ch"
+                               readonly="wl_mail_configured and not wl_mail_verified"/>
+                        <field name="wl_mail_from_name"
+                               readonly="wl_mail_configured and not wl_mail_verified"/>
+                    </group>
+                    <div colspan="2">
+                        <button name="action_wl_mail_create" type="object" class="btn-primary"
+                                string="Add E-mail Domain" invisible="wl_mail_configured"/>
+                        <button name="action_wl_mail_verify" type="object" class="btn-primary"
+                                string="Check DNS" invisible="not wl_mail_configured"/>
+                        <button name="action_wl_mail_sender" type="object" class="btn-secondary"
+                                string="Save Sender" invisible="not wl_mail_verified"/>
+                        <button name="action_wl_mail_remove" type="object" class="btn-link text-danger"
+                                string="Remove Domain" invisible="not wl_mail_configured"
+                                confirm="Remove the e-mail domain? E-mails then use the standard sender of easyCheckout."/>
+                    </div>
+                </group>
+                <div invisible="not wl_mail_configured">
+                    <p class="text-muted">Enter these records at the provider of your domain.</p>
+                    <field name="wl_mail_record_ids" nolabel="1">
+                        <list create="0" delete="0" edit="0">
+                            <field name="record_type"/>
+                            <field name="host" widget="CopyClipboardChar"/>
+                            <field name="value" widget="CopyClipboardChar"/>
+                            <field name="valid"/>
+                        </list>
+                    </field>
+                </div>
+
+                <group string="Own Checkout Domain" invisible="not wl_checkout_available">
+                    <group>
+                        <field name="wl_checkout_domain" placeholder="shop.muster.ch"
+                               invisible="wl_checkout_configured"/>
+                        <field name="wl_checkout_current_domain" invisible="not wl_checkout_configured"/>
+                        <field name="wl_checkout_verified" invisible="not wl_checkout_configured"/>
+                        <field name="wl_checkout_waiting"
+                               invisible="not wl_checkout_configured or wl_checkout_verified"/>
+                        <field name="wl_checkout_verification_host" widget="CopyClipboardChar"
+                               invisible="not wl_checkout_verification_host"/>
+                        <field name="wl_checkout_verification_token" widget="CopyClipboardChar"
+                               invisible="not wl_checkout_verification_token"/>
+                    </group>
+                    <div colspan="2">
+                        <button name="action_wl_checkout_create" type="object" class="btn-primary"
+                                string="Add Checkout Domain" invisible="wl_checkout_configured"/>
+                        <button name="action_wl_checkout_verify" type="object" class="btn-primary"
+                                string="Check DNS" invisible="not wl_checkout_configured"/>
+                        <button name="action_wl_checkout_remove" type="object" class="btn-link text-danger"
+                                string="Remove Domain" invisible="not wl_checkout_configured"
+                                confirm="Remove the checkout domain? The checkout pages then show under easycheckout.io again."/>
+                    </div>
+                </group>
+                <div invisible="not wl_checkout_configured">
+                    <field name="wl_checkout_record_ids" nolabel="1">
+                        <list create="0" delete="0" edit="0">
+                            <field name="record_type"/>
+                            <field name="host" widget="CopyClipboardChar"/>
+                            <field name="value" widget="CopyClipboardChar"/>
+                            <field name="valid"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_wl_back" type="object" string="Back to Settings" class="btn-primary"/>
+                    <button name="action_wl_refresh" type="object" string="Refresh"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
