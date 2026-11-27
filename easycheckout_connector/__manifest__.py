@@ -17,6 +17,7 @@
         'wizard/easycheckout_connect_views.xml',
         'wizard/easycheckout_wizard_views.xml',
         'wizard/easycheckout_account_settings_views.xml',
+        'wizard/easycheckout_account_settings_whitelabel_views.xml',
         'views/easycheckout_checkout_views.xml',
         'views/easycheckout_order_views.xml',
         'views/easycheckout_payout_views.xml',
