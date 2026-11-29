@@ -58,3 +58,19 @@ class TestEasyCheckoutSettingsForm(EasyCheckoutConnectorCommon):
                          ['em123.muster.ch', 's1._domainkey.muster.ch'])
         self.assertTrue(all(settings.wl_mail_record_ids.mapped('kind')))
         self.assertEqual(settings.wl_mail_loaded_from_email, 'shop@muster.ch')
+
+    def test_menu_opens_a_saved_wizard(self):
+        """ The lines need a saved wizard for their buttons ("Please save your changes first"). """
+        with self.fake_api(self.routes()):
+            action = self.env['easycheckout.account.settings'].action_open_settings()
+        settings = self.env['easycheckout.account.settings'].browse(action['res_id'])
+        self.assertTrue(settings.exists())
+        self.assertEqual(action['target'], 'new')
+        title = settings.invoice_label_ids.filtered(lambda line: line.key == 'titel')
+        self.assertEqual(title.text, 'Faktura')
+        title.action_reset()
+        self.assertFalse(title.text)
+        menu_action = self.env.ref('easycheckout_connector.action_easycheckout_account_settings_open')
+        self.assertEqual(
+            self.env.ref('easycheckout_connector.menu_easycheckout_account_settings').action, menu_action
+        )

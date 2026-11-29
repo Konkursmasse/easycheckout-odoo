@@ -223,6 +223,16 @@ class EasyCheckoutAccountSettings(models.TransientModel):
         self.invoice_footer = False
         return self._reopen()
 
+    @api.model
+    def action_open_settings(self):
+        """ Open the settings on a saved wizard.
+
+        A new record in a dialog lets no button of its lines run ("Please save your changes
+        first"), and the web client creates it with only what the view holds. Created here, the
+        lines exist with all their values and every button works at once.
+        """
+        return self.create({})._reopen()
+
     def _reopen(self):
         """ Show the wizard again: a button in a dialog closes it otherwise. """
         self.ensure_one()

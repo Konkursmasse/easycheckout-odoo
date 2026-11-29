@@ -133,4 +133,13 @@
         <field name="target">new</field>
     </record>
 
+    <!-- Opens the settings on a saved wizard: buttons on its lines work at once. -->
+    <record id="action_easycheckout_account_settings_open" model="ir.actions.server">
+        <field name="name">Account Settings</field>
+        <field name="model_id" ref="model_easycheckout_account_settings"/>
+        <field name="state">code</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_manager'))]"/>
+        <field name="code">action = model.action_open_settings()</field>
+    </record>
+
 </odoo>
