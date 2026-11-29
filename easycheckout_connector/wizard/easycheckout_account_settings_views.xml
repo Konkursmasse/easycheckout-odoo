@@ -104,11 +104,15 @@
                                 <field name="subject"/>
                             </list>
                             <form string="E-mail">
+                                <field name="mail_type" invisible="1" force_save="1"/>
+                                <field name="template_id" invisible="1" force_save="1"/>
+                                <field name="loaded_subject" invisible="1" force_save="1"/>
+                                <field name="loaded_body" invisible="1" force_save="1"/>
                                 <group>
-                                    <field name="label"/>
+                                    <field name="label" force_save="1"/>
                                     <field name="subject"/>
                                     <field name="body" widget="text"/>
-                                    <field name="placeholders"/>
+                                    <field name="placeholders" force_save="1"/>
                                 </group>
                             </form>
                         </field>
