@@ -141,9 +141,13 @@ class EasyCheckoutAccountSettings(models.TransientModel):
         return self._wl_open('easycheckout_connector.easycheckout_account_settings_view_form_whitelabel')
 
     def action_wl_manage(self):
-        """ Open the white label view; the other tabs keep what was entered. """
+        """ Open the white label view; the other tabs keep what was entered.
+
+        Read the white label again: the web client saved the wizard with what the main view
+        holds, and the DNS records and the loaded sender are not in it.
+        """
         self.ensure_one()
-        return self._wl_open('easycheckout_connector.easycheckout_account_settings_view_form_whitelabel')
+        return self._wl_reload()
 
     def action_wl_back(self):
         self.ensure_one()
