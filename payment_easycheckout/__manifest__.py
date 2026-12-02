@@ -1,9 +1,9 @@
 {
-    'name': 'easyCheckout – TWINT & Card Payments',
-    'version': '19.0.1.2.0',
-    'category': 'Accounting/Payment Providers',
+    'name': 'easyCheckout Payment Provider – Cards, Apple Pay, Klarna',
+    'version': '19.0.1.2.1',
+    'category': 'Website/eCommerce',
     'sequence': 350,
-    'summary': "Accept cards, Apple Pay, Google Pay, TWINT, SEPA Direct Debit and Klarna with easyCheckout.",
+    'summary': "Payment provider for Odoo eCommerce, portal and invoices: cards, Apple Pay, Google Pay, Klarna, SEPA Direct Debit, iDEAL, Bancontact, EPS and TWINT.",
     'author': 'lokal werbung GmbH',
     'website': 'https://easycheckout.io',
     'depends': ['payment'],

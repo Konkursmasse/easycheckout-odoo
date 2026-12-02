@@ -172,8 +172,8 @@ msgstr "easyCheckout meldet, dass die Zahlung von %(ref)s erstattet wurde (%(sta
 
 #. module: payment_easycheckout
 #: model:ir.module.module,shortdesc:base.module_payment_easycheckout
-msgid "easyCheckout – TWINT & Card Payments"
-msgstr "easyCheckout – TWINT- & Kartenzahlungen"
+msgid "easyCheckout Payment Provider – Cards, Apple Pay, Klarna"
+msgstr "easyCheckout Zahlungsanbieter – Karten, Apple Pay, Klarna"
 
 #. module: payment_easycheckout
 #: model:ir.actions.server,name:payment_easycheckout.cron_poll_pending_transactions_ir_actions_server
