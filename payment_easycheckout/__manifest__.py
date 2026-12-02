@@ -1,6 +1,6 @@
 {
     'name': 'easyCheckout – TWINT & Card Payments',
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.2.0',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
     'summary': "Accept cards, Apple Pay, Google Pay, TWINT, SEPA Direct Debit and Klarna with easyCheckout.",
