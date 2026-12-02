@@ -33,16 +33,6 @@ msgid ""
 msgstr ""
 
 #. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_bancontact
-msgid "Bancontact"
-msgstr ""
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_card
-msgid "Card"
-msgstr ""
-
-#. module: payment_easycheckout
 #: model:ir.model.fields,field_description:payment_easycheckout.field_payment_provider__code
 msgid "Code"
 msgstr ""
@@ -62,24 +52,9 @@ msgid "Display Name"
 msgstr ""
 
 #. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_eps
-msgid "EPS"
-msgstr ""
-
-#. module: payment_easycheckout
 #: model:ir.model.fields,field_description:payment_easycheckout.field_payment_provider__id
 #: model:ir.model.fields,field_description:payment_easycheckout.field_payment_transaction__id
 msgid "ID"
-msgstr ""
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_klarna
-msgid "Klarna"
-msgstr ""
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_mastercard
-msgid "MasterCard"
 msgstr ""
 
 #. module: payment_easycheckout
@@ -111,11 +86,6 @@ msgid "Received data with invalid payment status: %s."
 msgstr ""
 
 #. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_sepa_direct_debit
-msgid "SEPA Direct Debit"
-msgstr ""
-
-#. module: payment_easycheckout
 #: model:ir.model.fields,help:payment_easycheckout.field_payment_provider__easycheckout_webhook_secret
 msgid "Set automatically when the payment confirmation is set up."
 msgstr ""
@@ -139,16 +109,6 @@ msgstr ""
 #. module: payment_easycheckout
 #: model:ir.model.fields,help:payment_easycheckout.field_payment_provider__code
 msgid "The technical code of this payment provider."
-msgstr ""
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_twint
-msgid "Twint"
-msgstr ""
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_visa
-msgid "VISA"
 msgstr ""
 
 #. module: payment_easycheckout
@@ -218,9 +178,4 @@ msgstr ""
 #. module: payment_easycheckout
 #: model:ir.actions.server,name:payment_easycheckout.cron_poll_pending_transactions_ir_actions_server
 msgid "easyCheckout: confirm pending payments"
-msgstr ""
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_ideal
-msgid "iDEAL"
 msgstr ""

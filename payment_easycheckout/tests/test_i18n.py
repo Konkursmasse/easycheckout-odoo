@@ -17,7 +17,3 @@ class TestEasyCheckoutPaymentGerman(TransactionCase):
         env = self.env(context=dict(self.env.context, lang='de_DE'))
         self.assertEqual(env._("Please enter the API key first."),
                          "Bitte geben Sie zuerst den API-Schlüssel ein.")
-
-    def test_payment_method_in_german(self):
-        method = self.env.ref('payment_easycheckout.payment_method_sepa_direct_debit')
-        self.assertEqual(method.with_context(lang='de_DE').name, "SEPA-Lastschrift")
