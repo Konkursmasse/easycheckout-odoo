@@ -468,3 +468,66 @@ class TestEasyCheckoutAccounting(EasyCheckoutConnectorCommon):
             order.with_user(user).action_mark_paid()
 
         self.assertFalse(calls, "easyCheckout must not be told anything.")
+
+    # === COUNTRY, CURRENCY AND VAT === #
+
+    def test_item_rate_recorded_by_easycheckout_is_booked(self):
+        """ A German account: 19 % as easyCheckout recorded it, not a Swiss rate. """
+        self.company.sudo().easycheckout_country_id = self.env.ref('base.de')
+        items = [{'productId': 31, 'name': 'Kurs', 'price': 119.0, 'quantity': 1, 'total': 119.0,
+                  'vatRate': 19, 'vat_rate': 19}]
+        order = self.import_order(self.order_data(
+            total=119.0, vat_amount=19.0, items=items, vat_rate=19,
+        ))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        self.assertEqual(order.invoice_id.amount_tax, 19.0)
+        self.assertEqual(order.invoice_id.invoice_line_ids.tax_ids.amount, 19.0)
+
+    def test_recorded_item_rate_beats_the_current_product_rate(self):
+        checkout = self.mixed_checkout()
+        items = [{'productId': 43, 'name': 'Tasche', 'price': 102.6, 'quantity': 1,
+                  'total': 102.6, 'vat_rate': 2.6}]
+        order = self.import_order(self.order_data(
+            total=102.6, vat_amount=2.6, items=items, checkout_id=checkout.easycheckout_id,
+        ))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        self.assertEqual(order.invoice_id.invoice_line_ids.tax_ids.amount, 2.6)
+
+    def test_older_order_rate_is_recognized_in_the_account_country(self):
+        """ No recorded rate: 7 of 107 is the German reduced rate, not 8.1 %. """
+        self.company.sudo().easycheckout_country_id = self.env.ref('base.de')
+        order = self.import_order(self.order_data(total=107.0, vat_amount=7.0))
+
+        self.assertEqual(order.state, 'booked', order.error_message)
+        self.assertEqual(order.invoice_id.invoice_line_ids.tax_ids.amount, 7.0)
+        self.assertEqual(order.invoice_id.amount_tax, 7.0)
+
+    def test_foreign_currency_without_rate_is_not_booked_at_one(self):
+        foreign = self.env.ref('base.EUR') if self.currency.name != 'EUR' else self.env.ref('base.CHF')
+        self.env['res.currency.rate'].sudo().search([('currency_id', '=', foreign.id)]).unlink()
+        order = self.import_order(self.order_data(currency=foreign.name))
+
+        self.assertEqual(order.currency_id, foreign)
+        self.assertEqual(order.state, 'error')
+        self.assertIn(foreign.name, order.error_message)
+        self.assertFalse(order.invoice_id)
+
+        self.env['res.currency.rate'].create({
+            'currency_id': foreign.id, 'company_id': self.company.id, 'name': '2026-01-01',
+            'rate': 1.05,
+        })
+        booked = self.import_order(self.order_data(order_id=502, currency=foreign.name))
+        self.assertEqual(booked.state, 'booked', booked.error_message)
+        self.assertEqual(booked.invoice_id.currency_id, foreign)
+        self.assertEqual(booked.invoice_id.amount_total, 108.10)
+
+    def test_order_without_currency_takes_the_account_currency(self):
+        eur = self.env.ref('base.EUR')
+        self.company.sudo().easycheckout_currency_id = eur
+        data = self.order_data()
+        data.pop('currency')
+        order = self.import_order(data)
+
+        self.assertEqual(order.currency_id, eur)

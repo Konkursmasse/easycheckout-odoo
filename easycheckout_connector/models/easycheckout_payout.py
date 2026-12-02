@@ -57,13 +57,11 @@ class EasyCheckoutPayout(models.Model):
         payout = self.search([('company_id', '=', company.id), ('name', '=', data['id'])], limit=1)
         if payout:
             return payout
-        currency = self.env['res.currency'].with_context(active_test=False).search(
-            [('name', '=', data.get('currency') or 'CHF')], limit=1
-        )
+        currency = company._easycheckout_find_currency(data.get('currency'))
         payout = self.create({
             'name': data['id'],
             'company_id': company.id,
-            'currency_id': (currency or company.currency_id).id,
+            'currency_id': currency.id,
             'arrival_date': data.get('arrival_date'),
             'amount': data.get('amount') or 0.0,
         })
@@ -92,6 +90,7 @@ class EasyCheckoutPayout(models.Model):
             ))
         if not company.transfer_account_id:
             raise UserError(self.env._("The company has no internal transfer account."))
+        company._easycheckout_check_currency(self.currency_id)
 
         detail = company._easycheckout_request('GET', f'/api/v1/payouts/{self.name}')['data']
         if not detail.get('complete', True):

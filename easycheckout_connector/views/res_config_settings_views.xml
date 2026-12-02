@@ -20,7 +20,7 @@
                                 <button name="action_easycheckout_connect" type="object"
                                         string="Connect" class="btn-primary"
                                         invisible="easycheckout_is_connected"/>
-                                <button name="%(easycheckout_connector.action_easycheckout_account_settings)d"
+                                <button name="%(easycheckout_connector.action_easycheckout_account_settings_open)d"
                                         type="action" string="Account Settings" class="btn-secondary"
                                         invisible="not easycheckout_is_connected"/>
                                 <button name="action_easycheckout_sync_now" type="object"
