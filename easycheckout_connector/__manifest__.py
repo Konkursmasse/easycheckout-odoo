@@ -1,9 +1,9 @@
 {
-    'name': 'easyCheckout – Checkouts & Accounting',
-    'version': '19.0.1.4.2',
+    'name': 'easyCheckout Connector – Checkouts, Invoices & Accounting',
+    'version': '19.0.1.4.3',
     'category': 'Accounting/Accounting',
     'sequence': 351,
-    'summary': "Sell with easyCheckout checkout pages and book every sale, fee and payout in Odoo.",
+    'summary': "Sell with easyCheckout checkout pages and payment links, send invoices and book every sale, fee and payout automatically in Odoo accounting.",
     'author': 'lokal werbung GmbH',
     'website': 'https://easycheckout.io',
     'depends': ['account', 'product'],
