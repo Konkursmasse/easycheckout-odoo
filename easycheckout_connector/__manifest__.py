@@ -1,6 +1,6 @@
 {
     'name': 'easyCheckout – Checkouts & Accounting',
-    'version': '19.0.1.2.2',
+    'version': '19.0.1.4.2',
     'category': 'Accounting/Accounting',
     'sequence': 351,
     'summary': "Sell with easyCheckout checkout pages and book every sale, fee and payout in Odoo.",
