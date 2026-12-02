@@ -33,16 +33,6 @@ msgid ""
 msgstr "Akzeptieren Sie Karten, Apple Pay, Google Pay, TWINT, SEPA-Lastschrift und Klarna mit easyCheckout."
 
 #. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_bancontact
-msgid "Bancontact"
-msgstr "Bancontact"
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_card
-msgid "Card"
-msgstr "Karte"
-
-#. module: payment_easycheckout
 #: model:ir.model.fields,field_description:payment_easycheckout.field_payment_provider__code
 msgid "Code"
 msgstr "Code"
@@ -62,25 +52,10 @@ msgid "Display Name"
 msgstr "Anzeigename"
 
 #. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_eps
-msgid "EPS"
-msgstr "EPS"
-
-#. module: payment_easycheckout
 #: model:ir.model.fields,field_description:payment_easycheckout.field_payment_provider__id
 #: model:ir.model.fields,field_description:payment_easycheckout.field_payment_transaction__id
 msgid "ID"
 msgstr "ID"
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_klarna
-msgid "Klarna"
-msgstr "Klarna"
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_mastercard
-msgid "MasterCard"
-msgstr "MasterCard"
 
 #. module: payment_easycheckout
 #: model:ir.model,name:payment_easycheckout.model_payment_provider
@@ -111,11 +86,6 @@ msgid "Received data with invalid payment status: %s."
 msgstr "Daten mit ungültigem Zahlungsstatus erhalten: %s."
 
 #. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_sepa_direct_debit
-msgid "SEPA Direct Debit"
-msgstr "SEPA-Lastschrift"
-
-#. module: payment_easycheckout
 #: model:ir.model.fields,help:payment_easycheckout.field_payment_provider__easycheckout_webhook_secret
 msgid "Set automatically when the payment confirmation is set up."
 msgstr "Wird automatisch gesetzt, wenn die Zahlungsbestätigung eingerichtet wird."
@@ -140,16 +110,6 @@ msgstr "Die Zahlung wurde in easyCheckout erstattet."
 #: model:ir.model.fields,help:payment_easycheckout.field_payment_provider__code
 msgid "The technical code of this payment provider."
 msgstr "Der technische Code dieses Zahlungsanbieters."
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_twint
-msgid "Twint"
-msgstr "TWINT"
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_visa
-msgid "VISA"
-msgstr "VISA"
 
 #. module: payment_easycheckout
 #: model_terms:ir.ui.view,arch_db:payment_easycheckout.payment_provider_form
@@ -219,8 +179,3 @@ msgstr "easyCheckout – TWINT- & Kartenzahlungen"
 #: model:ir.actions.server,name:payment_easycheckout.cron_poll_pending_transactions_ir_actions_server
 msgid "easyCheckout: confirm pending payments"
 msgstr "easyCheckout: offene Zahlungen bestätigen"
-
-#. module: payment_easycheckout
-#: model:payment.method,name:payment_easycheckout.payment_method_ideal
-msgid "iDEAL"
-msgstr "iDEAL"
