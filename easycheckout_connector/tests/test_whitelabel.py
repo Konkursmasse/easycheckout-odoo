@@ -164,7 +164,7 @@ class TestEasyCheckoutWhiteLabel(EasyCheckoutConnectorCommon):
         user = self.env['res.users'].create({
             'name': 'Buchhalterin', 'login': 'buchhalterin.wl@example.ch',
             'company_id': self.company.id, 'company_ids': [(6, 0, self.company.ids)],
-            'group_ids': [(6, 0, [self.env.ref('account.group_account_invoice').id])],
+            'groups_id': [(6, 0, [self.env.ref('account.group_account_invoice').id])],
         })
         with self.fake_api(self.routes(extra={
             ('DELETE', '/api/email-domain'): {'success': True},
