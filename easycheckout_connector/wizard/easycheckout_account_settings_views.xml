@@ -7,9 +7,12 @@
         <field name="arch" type="xml">
             <form string="easyCheckout Account Settings">
                 <p class="text-muted">These settings apply to all checkouts and e-mails of your
-                    easyCheckout account <field name="account_email" class="oe_inline"/>.</p>
-                <field name="company_id" invisible="1"/>
-                <field name="has_logo" invisible="1"/>
+                    easyCheckout account <field name="account_email" force_save="1" class="oe_inline"/>.</p>
+                <field name="company_id" force_save="1" invisible="1"/>
+                <field name="loaded" invisible="1" force_save="1"/>
+                <field name="has_logo" force_save="1" invisible="1"/>
+                <field name="qr_payment_available" force_save="1" invisible="1"/>
+                <field name="invoice_labels_available" force_save="1" invisible="1"/>
                 <notebook>
                     <page string="Company" name="company">
                         <group>
@@ -20,6 +23,13 @@
                                 <field name="city"/>
                                 <field name="phone"/>
                                 <field name="vat_number"/>
+                            </group>
+                            <group string="easyCheckout Account">
+                                <field name="account_country_id" force_save="1" options="{'no_open': True}"/>
+                                <field name="account_currency_id" force_save="1" options="{'no_open': True}"/>
+                                <div class="text-muted" colspan="2">Set when the account was
+                                    opened: Switzerland sells in CHF; Germany, Austria, France and
+                                    Italy in EUR.</div>
                             </group>
                             <group string="Logo">
                                 <div class="text-muted" colspan="2">
@@ -35,9 +45,13 @@
                     <page string="Invoice" name="invoice">
                         <group>
                             <group string="Bank Account">
-                                <field name="iban"/>
-                                <field name="qr_iban"/>
-                                <field name="qr_payment_enabled"/>
+                                <field name="iban" force_save="1"/>
+                                <field name="qr_iban" force_save="1"/>
+                                <field name="qr_payment_enabled"
+                                       readonly="not qr_payment_available and not qr_payment_enabled"/>
+                                <div class="text-muted" colspan="2" invisible="qr_payment_available">
+                                    The QR bill is only possible with a Swiss or Liechtenstein
+                                    IBAN.</div>
                                 <div class="text-muted" colspan="2">For your safety the IBAN can
                                     only be changed in the easyCheckout dashboard.</div>
                             </group>
@@ -45,7 +59,30 @@
                         <group string="Texts">
                             <field name="invoice_intro"/>
                             <field name="invoice_closing"/>
+                            <field name="invoice_footer" invisible="not invoice_labels_available"/>
                         </group>
+                        <separator string="Invoice Labels" invisible="not invoice_labels_available"/>
+                        <div invisible="not invoice_labels_available">
+                            <p class="text-muted">The labels on the invoice PDF and the invoice
+                                page. Leave a text empty to use the standard text.
+                                <code>{waehrung}</code> becomes CHF or EUR.</p>
+                            <field name="invoice_label_ids" nolabel="1">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="sequence" column_invisible="True" force_save="1"/>
+                                    <field name="key" column_invisible="True" force_save="1"/>
+                                    <field name="loaded_text" column_invisible="True" force_save="1"/>
+                                    <field name="max_length" column_invisible="True" force_save="1"/>
+                                    <field name="label" force_save="1"/>
+                                    <field name="default_text" force_save="1"/>
+                                    <field name="text" placeholder="Standard text"/>
+                                    <button name="action_reset" type="object" icon="fa-undo"
+                                            title="Reset to default" invisible="not text"/>
+                                </list>
+                            </field>
+                            <button name="action_reset_invoice_labels" type="object"
+                                    string="Reset all labels to default" class="btn-secondary"
+                                    icon="fa-undo"/>
+                        </div>
                     </page>
                     <page string="E-mails" name="emails">
                         <group string="Sending">
@@ -56,16 +93,26 @@
                             e-mail of easyCheckout. The text may be HTML or plain text.</p>
                         <field name="mail_ids">
                             <list create="0" delete="0">
-                                <field name="label"/>
+                                <field name="mail_type" column_invisible="True" force_save="1"/>
+                                <field name="template_id" column_invisible="True" force_save="1"/>
+                                <field name="placeholders" column_invisible="True" force_save="1"/>
+                                <field name="loaded_subject" column_invisible="True" force_save="1"/>
+                                <field name="loaded_body" column_invisible="True" force_save="1"/>
+                                <field name="body" column_invisible="True"/>
+                                <field name="label" force_save="1"/>
                                 <field name="is_custom"/>
                                 <field name="subject"/>
                             </list>
                             <form string="E-mail">
+                                <field name="mail_type" invisible="1" force_save="1"/>
+                                <field name="template_id" invisible="1" force_save="1"/>
+                                <field name="loaded_subject" invisible="1" force_save="1"/>
+                                <field name="loaded_body" invisible="1" force_save="1"/>
                                 <group>
-                                    <field name="label"/>
+                                    <field name="label" force_save="1"/>
                                     <field name="subject"/>
                                     <field name="body" widget="text"/>
-                                    <field name="placeholders"/>
+                                    <field name="placeholders" force_save="1"/>
                                 </group>
                             </form>
                         </field>
@@ -84,6 +131,15 @@
         <field name="res_model">easycheckout.account.settings</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
+    </record>
+
+    <!-- Opens the settings on a saved wizard: buttons on its lines work at once. -->
+    <record id="action_easycheckout_account_settings_open" model="ir.actions.server">
+        <field name="name">Account Settings</field>
+        <field name="model_id" ref="model_easycheckout_account_settings"/>
+        <field name="state">code</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_manager'))]"/>
+        <field name="code">action = model.action_open_settings()</field>
     </record>
 
 </odoo>

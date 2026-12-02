@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
 
+    <!-- The customer picks the method in Odoo; the easyCheckout payment page offers the methods
+         active on the merchant's account (cards with Apple Pay and Google Pay, TWINT in CHF, and
+         in EUR SEPA Direct Debit, Klarna, EPS, Bancontact, iDEAL). Card and TWINT are activated
+         with the provider; the merchant activates the others that are active on the account. -->
     <record id="payment_provider_easycheckout" model="payment.provider">
         <field name="name">easyCheckout</field>
         <field name="code">easycheckout</field>
@@ -11,6 +15,11 @@
                eval="[Command.set([
                          ref('payment.payment_method_card'),
                          ref('payment.payment_method_twint'),
+                         ref('payment.payment_method_sepa_direct_debit'),
+                         ref('payment.payment_method_klarna'),
+                         ref('payment.payment_method_eps'),
+                         ref('payment.payment_method_bancontact'),
+                         ref('payment.payment_method_ideal'),
                      ])]"/>
     </record>
 

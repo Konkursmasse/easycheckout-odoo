@@ -429,3 +429,70 @@ class TestEasyCheckoutCheckout(EasyCheckoutConnectorCommon):
         empty = self.env['easycheckout.license.wizard'].create({'line_id': checkout.line_ids.id})
         with self.fake_api(routes), self.assertRaises(UserError):
             empty.action_add()
+
+    # === COUNTRY AND CURRENCY === #
+
+    def test_euro_account_sells_in_euro_without_twint(self):
+        eur = self.env.ref('base.EUR')
+        self.company.sudo().write({
+            'easycheckout_country_id': self.env.ref('base.de').id,
+            'easycheckout_currency_id': eur.id,
+        })
+        with self.fake_api(self.routes()) as calls:
+            checkout = self.env['easycheckout.checkout'].create({
+                'name': 'Kurs', 'line_ids': [(0, 0, {'name': 'Kurs', 'price': 119.0, 'vat_rate': 19.0})],
+            })
+
+        self.assertEqual(checkout.currency_id, eur)
+        self.assertTrue(eur.active, "A foreign currency is activated for the checkout.")
+        self.assertFalse(checkout.pay_twint)
+        created = self.find(calls, 'POST', '/api/v1/checkouts')[0][2]
+        self.assertEqual(created['currency'], 'EUR')
+        settings = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]
+        self.assertEqual((settings['currency'], settings['vatRate']), ('EUR', 19.0))
+        self.assertNotIn('twint', settings['paymentMethods'])
+
+        # TWINT exists only in Swiss francs: never sent for a checkout in euros.
+        with self.fake_api(self.routes()) as calls:
+            checkout.pay_twint = True
+        self.assertNotIn('twint', self.find(calls, 'PUT', '/api/checkouts/900')[0][2]['paymentMethods'])
+
+    def test_swiss_account_keeps_twint(self):
+        chf = self.env.ref('base.CHF')
+        self.company.sudo().easycheckout_currency_id = chf
+        with self.fake_api(self.routes()) as calls:
+            checkout = self.env['easycheckout.checkout'].create({'name': 'Kurs'})
+
+        self.assertEqual(checkout.currency_id, chf)
+        self.assertTrue(checkout.pay_twint)
+        settings = self.find(calls, 'PUT', '/api/checkouts/900')[0][2]
+        self.assertEqual(settings['paymentMethods'], ['card', 'twint'])
+
+    def test_foreign_currency_without_rate_is_flagged(self):
+        foreign = self.env.ref('base.EUR') if self.company.currency_id.name != 'EUR'             else self.env.ref('base.CHF')
+        self.env['res.currency.rate'].sudo().search([('currency_id', '=', foreign.id)]).unlink()
+        checkout = self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
+            'name': 'Kurs', 'currency_id': foreign.id,
+        })
+        self.assertTrue(checkout.currency_rate_missing)
+
+        self.env['res.currency.rate'].create({
+            'currency_id': foreign.id, 'company_id': self.company.id, 'name': '2026-01-01',
+            'rate': 1.05,
+        })
+        checkout.invalidate_recordset(['currency_rate_missing'])
+        self.assertFalse(checkout.currency_rate_missing)
+        same = self.env['easycheckout.checkout'].with_context(easycheckout_no_sync=True).create({
+            'name': 'Kurs', 'currency_id': self.company.currency_id.id,
+        })
+        self.assertFalse(same.currency_rate_missing)
+
+    def test_qr_bill_refused_without_swiss_iban(self):
+        self.company.sudo().easycheckout_qr_available = False
+        with self.fake_api(self.routes()) as calls, self.assertRaises(UserError):
+            self.env['easycheckout.checkout'].create({
+                'name': 'Rechnung per QR',
+                'qr_payment_enabled': True,
+                'line_ids': [(0, 0, {'name': 'Kurs', 'price': 99.0, 'vat_rate': 8.1})],
+            })
+        self.assertFalse(self.find(calls, 'PUT', '/api/checkouts/900'))
