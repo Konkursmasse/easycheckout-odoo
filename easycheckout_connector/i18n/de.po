@@ -2574,8 +2574,8 @@ msgstr "easyCheckout akzeptiert JPG-, PNG-, GIF- oder WebP-Logos."
 
 #. module: easycheckout_connector
 #: model:ir.module.module,shortdesc:base.module_easycheckout_connector
-msgid "easyCheckout – Checkouts & Accounting"
-msgstr "easyCheckout – Checkouts & Buchhaltung"
+msgid "easyCheckout Connector – Checkouts, Invoices & Accounting"
+msgstr "easyCheckout Connector – Checkouts, Rechnungen & Buchhaltung"
 
 #. module: easycheckout_connector
 #: model:ir.actions.server,name:easycheckout_connector.cron_easycheckout_sync_orders_ir_actions_server
