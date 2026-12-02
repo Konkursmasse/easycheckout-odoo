@@ -2592,7 +2592,7 @@ msgstr ""
 
 #. module: easycheckout_connector
 #: model:ir.module.module,shortdesc:base.module_easycheckout_connector
-msgid "easyCheckout – Checkouts & Accounting"
+msgid "easyCheckout Connector – Checkouts, Invoices & Accounting"
 msgstr ""
 
 #. module: easycheckout_connector

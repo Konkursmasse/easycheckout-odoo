@@ -212,7 +212,7 @@ msgstr ""
 
 #. module: payment_easycheckout
 #: model:ir.module.module,shortdesc:base.module_payment_easycheckout
-msgid "easyCheckout – TWINT & Card Payments"
+msgid "easyCheckout Payment Provider – Cards, Apple Pay, Klarna"
 msgstr ""
 
 #. module: payment_easycheckout
